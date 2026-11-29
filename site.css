@@ -277,6 +277,12 @@ header.top::before{
   font-family:var(--mono);font-size:.75rem;line-height:1.35;color:var(--muted);
   background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 8px
 }
+.affiliate{
+  display:block;margin:6px 0 0;max-width:36ch;color:var(--muted);
+  font-family:var(--body);font-size:.8rem;font-weight:500;line-height:1.35;
+  letter-spacing:0;text-transform:none
+}
+.tool .affiliate{margin:0}
 .why{margin:0;font-size:.95rem;max-width:65ch}
 .extra{margin:14px 0 0;padding-top:12px;border-top:1px dashed var(--line);font-size:.95rem;color:var(--muted);max-width:75ch}
 .extra b{color:var(--ink);font-weight:700}
