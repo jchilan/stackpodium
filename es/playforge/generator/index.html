@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de ideas de videojuegos | Chispa de idea | PlayForge</title>
+<meta name="description" content="Generador de ideas de videojuegos gratis. Pasa de la idea de juego al prototipo: bucle, alcance de un fin de semana, stack y el primer prompt de Cursor.">
+<link rel="canonical" href="https://stackpodium.com/es/playforge/generator/">
+<link rel="alternate" hreflang="en" href="https://stackpodium.com/playforge/generator/">
+<link rel="alternate" hreflang="es" href="https://stackpodium.com/es/playforge/generator/">
+<link rel="alternate" hreflang="x-default" href="https://stackpodium.com/playforge/generator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="StackPodium">
+<meta property="og:title" content="Generador de ideas de videojuegos | Chispa de idea | PlayForge">
+<meta property="og:description" content="Generador de ideas de videojuegos gratis. Pasa de la idea de juego al prototipo: bucle, alcance de un fin de semana, stack y el primer prompt de Cursor.">
+<meta property="og:url" content="https://stackpodium.com/es/playforge/generator/">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:site" content="@stackpodium">
+<meta name="twitter:title" content="Generador de ideas de videojuegos | Chispa de idea | PlayForge">
+<meta name="twitter:description" content="Generador de ideas de videojuegos gratis. Pasa de la idea de juego al prototipo: bucle, alcance, stack y el primer prompt de Cursor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/playforge/playforge.css">
+<link rel="stylesheet" href="/playforge/generator/spark.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"StackPodium","url":"https://stackpodium.com/","sameAs":["https://x.com/stackpodium"],"contactPoint":{"@type":"ContactPoint","contactType":"sponsorships","email":"sponsors@stackpodium.com","url":"mailto:sponsors@stackpodium.com?subject=Sponsorship%20inquiry"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Generador de ideas de videojuegos","alternateName":"Chispa de idea","inLanguage":"es","url":"https://stackpodium.com/es/playforge/generator/","description":"Generador de ideas de videojuegos gratis. Escribe una idea de juego y pasa de la idea al prototipo: bucle principal, alcance de un fin de semana, stack y el primer prompt de Cursor. En el navegador. No se sube nada.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Necesita JavaScript. Funciona en el navegador, sin cuenta y sin subir nada.","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD","availability":"https://schema.org/InStock"},"featureList":["Bucle principal sugerido","Alcance de un prototipo de fin de semana","Stack recomendado para Principiante o Vibe coder","Primer prompt para Cursor"],"provider":{"@type":"Organization","name":"PlayForge","url":"https://stackpodium.com/es/playforge/"},"isPartOf":{"@type":"WebSite","name":"StackPodium","url":"https://stackpodium.com/es/"}}</script>
+</head>
+<body class="spark-page spark-es">
+<a class="skip" href="#content">Saltar al contenido</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/es/">Stack<span>Podium</span></a>
+<nav aria-label="PlayForge"><a href="/es/playforge/">PlayForge</a><a href="/es/playforge/generator/" aria-current="page">Generador</a><a href="/es/playforge/#checkout">Plan Pack, $9</a></nav>
+<div class="langs" role="group" aria-label="Idioma"><a href="/playforge/generator/" lang="en"><span class="lfull">English</span><span class="lshort">EN</span></a><a href="/es/playforge/generator/" lang="es" aria-current="true"><span class="lfull">Español</span><span class="lshort">ES</span></a></div>
+<a class="pf-lockup" href="/es/playforge/">
+<svg class="pf-sprite" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path fill="#1a1400" d="M11 7.5v13l10-6.5z"/></svg>
+Play<span>Forge</span></a>
+</div></header>
+<main id="content">
+<section class="pf-hero" aria-labelledby="hero-title">
+<div class="wrap">
+<p class="eyebrow">PlayForge · herramienta gratis</p>
+<h1 id="hero-title">Generador de ideas de videojuegos</h1>
+<p class="lede">Escribe en una línea la idea de un juego y elige un nivel. Pasas de la idea de juego al prototipo: un bucle principal, el alcance de un fin de semana, un stack y un primer prompt para Cursor. Es gratis y se ejecuta en este navegador.</p>
+<p class="chip"><b>Gratis</b> sin cuenta y sin subir nada</p>
+<p class="hero-note">Esto es un boceto, no el Plan Pack de $9. El pack es un plan más largo, escrito en español, que llega por correo en menos de 24 horas.</p>
+<form id="spark" class="pf-form spark-form" method="post" action="#spark" aria-labelledby="hero-title">
+<div id="form-errors" class="form-errors" hidden role="alert"></div>
+<div class="field">
+<div class="label-row">
+<label for="idea">Idea de juego <span class="req">(obligatorio)</span></label>
+<span id="idea-count" class="count">0 / 180</span>
+</div>
+<input id="idea" name="idea" type="text" required maxlength="180" autocomplete="off" autocapitalize="sentences" spellcheck="true" enterkeyhint="done" aria-describedby="idea-hint idea-count" placeholder="Ejemplo: una rana salta entre nenúfares. Si caes al agua, pierdes una vida.">
+<p id="idea-hint" class="hint">Una línea. El boceto se arma aquí y no se envía a ninguna parte.</p>
+<p id="idea-error" class="field-error" hidden></p>
+</div>
+<fieldset class="level-field" aria-describedby="level-hint">
+<legend>Nivel <span class="req">(obligatorio)</span></legend>
+<div class="level-pick">
+<label class="level-opt" for="level-beginner">
+<input id="level-beginner" type="radio" name="level" value="beginner" checked>
+<span class="level-copy">
+<span class="level-name">Principiante</span>
+<span class="level-desc">Nunca has programado. Un archivo HTML, con Kaboom.js o p5.js, y un prompt que explica cada paso.</span>
+</span>
+</label>
+<label class="level-opt" for="level-vibe">
+<input id="level-vibe" type="radio" name="level" value="vibe">
+<span class="level-copy">
+<span class="level-name">Vibe coder</span>
+<span class="level-desc">Ya usas herramientas de programación con IA. Phaser 3, Vite y TypeScript.</span>
+</span>
+</label>
+</div>
+</fieldset>
+<p id="level-hint" class="hint">La misma idea en los dos. Principiante va más despacio y se queda en un archivo. Vibe coder da por hecho que sabes arrancar un proyecto.</p>
+<p id="level-error" class="field-error" hidden></p>
+<div class="field">
+<p class="samples-label" id="samples-label">Prueba un ejemplo</p>
+<div class="samples" id="samples" role="group" aria-labelledby="samples-label">
+<button type="button" data-idea="Un juego de granja acogedor en el que los cultivos se rebelan">Granja acogedora</button>
+<button type="button" data-idea="Un roguelike espacial en el que esquivas asteroides">Roguelike espacial</button>
+<button type="button" data-idea="Un juego de cartas de terror sobre una baraja embrujada">Cartas de terror</button>
+</div>
+</div>
+<button class="cta spark-submit" type="submit">Generar esta idea</button>
+<p class="spark-local">La chispa arma el boceto en este navegador y no lo sube. El botón del Plan Pack, debajo del boceto, es aparte: añade tu idea y tu nivel al enlace de PlayForge para que el formulario de $9 pueda rellenarse.</p>
+</form>
+<noscript><p class="hint">El generador de ideas necesita JavaScript para armar el boceto en tu navegador. Aun así no sube tu idea. Puedes leer la página del <a href="/es/playforge/">Plan Pack de PlayForge</a> o <a href="https://stackpodium.beehiiv.com/subscribe" rel="noopener">suscribirte al boletín</a>.</p></noscript>
+</div>
+</section>
+
+<p id="spark-status" class="sr" role="status" aria-live="polite"></p>
+
+<section class="pf-section" id="result" hidden aria-labelledby="result-title">
+<div class="wrap">
+<h2 id="result-title" tabindex="-1">Tu chispa</h2>
+<p class="lead">Un primer boceto de esta idea. Síguelo o llévate el prompt a Cursor.</p>
+<figure class="sheet">
+<div class="sheet-top"><b id="spark-name"></b><span>Chispa de idea</span></div>
+<div class="sheet-body">
+<p class="sample-pitch" id="spark-pitch"></p>
+<ul class="sample-facts" id="spark-facts"></ul>
+
+<h3 id="loop-title">Bucle principal</h3>
+<ol class="dayloop" id="loop" aria-labelledby="loop-title"></ol>
+
+<h3 id="scope-title">Alcance del prototipo</h3>
+<div class="scope-grid">
+<article class="card">
+<h4>Constrúyelo este fin de semana</h4>
+<ul id="weekend"></ul>
+</article>
+<article class="card">
+<h4>Déjalo fuera por ahora</h4>
+<ul id="cut"></ul>
+</article>
+</div>
+<div id="spark-notes" hidden></div>
+
+<h3 id="stack-title">Stack recomendado</h3>
+<article class="card stack-card">
+<h4 id="stack-name"></h4>
+<ul id="stack-details"></ul>
+</article>
+
+<div class="prompt-bar">
+<h3 id="prompt-title">Primer prompt para Cursor</h3>
+<button type="button" class="cta" id="copy" aria-controls="prompt">Copiar prompt</button>
+</div>
+<p class="hint" id="prompt-lang">El prompt está en inglés para que Cursor lo siga con precisión. Tu idea aparece dentro, con tus palabras.</p>
+<pre class="prompt" id="prompt" aria-labelledby="prompt-title"></pre>
+<p class="sketch-limit" id="sketch-limit">Este boceto gratis cubre el paso 1 de unos 12.</p>
+</div>
+</figure>
+
+<section class="upsell" id="upsell" aria-labelledby="upsell-title">
+<div class="upsell-main">
+<div class="upsell-intro">
+<h2 id="upsell-title">Tu Plan Pack completo incluiría</h2>
+<p class="upsell-for" id="upsell-for"></p>
+<p class="upsell-scope">Una ficha de diseño de una página, un plan de construcción y prompts para Cursor, escritos en español para esta idea y enviados por correo en menos de 24 horas. Los nombres de abajo son el esquema de esta plantilla. Los párrafos y el texto de los prompts no están en esta página.</p>
+</div>
+<div class="upsell-preview">
+<h3 id="gdd-title">Ficha de diseño de una página</h3>
+<ol class="pack-list" id="gdd-list" aria-labelledby="gdd-title"></ol>
+<div class="lock-slot" id="gdd-lock"></div>
+
+<h3 id="steps-heading"></h3>
+<p class="upsell-voice" id="upsell-voice"></p>
+<ol class="pack-list" id="step-list" aria-labelledby="steps-heading"></ol>
+<div class="lock-slot" id="step-lock"></div>
+
+<h3 id="prompts-heading"></h3>
+<p class="hint" id="prompts-note"></p>
+<ol class="pack-list" id="prompt-list" aria-labelledby="prompts-heading"></ol>
+<div class="lock-slot" id="prompt-lock"></div>
+</div>
+</div>
+
+<div class="upsell-buy">
+<a class="cta pack-cta" id="pack-cta" href="/es/playforge/#checkout">Quiero mi Plan Pack completo – $9</a>
+<p class="trust">Por correo en menos de 24 h · Principiante o Vibe coder · <a href="/playforge/crop-rebellion.pdf">Ver un pack de ejemplo (PDF en inglés)</a></p>
+<p class="upsell-edit" id="upsell-edit"></p>
+<p class="upsell-newsletter"><a href="https://stackpodium.beehiiv.com/subscribe" rel="noopener">Suscribirme al boletín de StackPodium</a></p>
+</div>
+</section>
+</div>
+</section>
+
+<section class="newsletter" aria-labelledby="nl-heading"><div class="wrap"><div><h2 id="nl-heading">El podio de la semana, por correo</h2><p>Un correo corto cada viernes: qué herramientas suben o bajan en algún podio y los lanzamientos que importan. En inglés.</p></div><form class="signup" method="get" action="https://stackpodium.beehiiv.com/subscribe"><div class="field"><label for="nl-email">Correo</label><input id="nl-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" placeholder="you@email.com" aria-describedby="nl-hint"></div><input type="hidden" name="utm_source" value="stackpodium.com"><input type="hidden" name="utm_medium" value="site"><button class="cta" type="submit">Suscribirme</button><p class="signup-hint" id="nl-hint">Abre la página de alta de beehiiv con tu dirección en el enlace. Esta web no la guarda.</p></form><noscript><p class="signup-fallback"><a href="https://stackpodium.beehiiv.com/subscribe?utm_source=stackpodium.com&amp;utm_medium=site" rel="noopener">Suscribirme en beehiiv</a></p></noscript></div></section>
+</main>
+<footer><div class="wrap">
+<p class="flinks"><a href="/es/">StackPodium</a><a href="/es/playforge/">PlayForge</a><a href="/es/privacy/">Privacidad</a><a href="https://x.com/stackpodium" rel="noopener">X (@stackpodium)</a></p>
+<p>Chispa de idea es una herramienta gratis de PlayForge. Arma un boceto en tu navegador y no sube la idea. El Plan Pack de $9 es un plan escrito aparte, en español, que llega por correo en menos de 24 horas.</p>
+</div></footer>
+<script src="/playforge/generator/spark.js"></script>
+<script src="/es/playforge/generator/spark-es.js"></script>
+<script>
+(function () {
+  var form = document.getElementById("spark");
+  var idea = document.getElementById("idea");
+  var count = document.getElementById("idea-count");
+  var copyBtn = document.getElementById("copy");
+  var copyTimer = 0;
+  var IDEA_MAX = 180;
+
+  function setStatus(message) {
+    document.getElementById("spark-status").textContent = message;
+  }
+
+  function clearField(id) {
+    var el = document.getElementById(id === "level" ? "level-beginner" : id);
+    var msg = document.getElementById(id + "-error");
+    if (id === "level") {
+      el = document.getElementById("level-beginner");
+      el.removeAttribute("aria-invalid");
+      document.getElementById("level-vibe").removeAttribute("aria-invalid");
+    } else {
+      el.removeAttribute("aria-invalid");
+      el.removeAttribute("aria-errormessage");
+    }
+    msg.hidden = true;
+    msg.textContent = "";
+  }
+
+  function clearError() {
+    clearField("idea");
+    clearField("level");
+    var errors = document.getElementById("form-errors");
+    errors.hidden = true;
+    while (errors.firstChild) errors.removeChild(errors.firstChild);
+  }
+
+  function showError(field, message) {
+    var errors = document.getElementById("form-errors");
+    var msg = document.getElementById(field + "-error");
+    var target = document.getElementById(field === "level" ? "level-beginner" : field);
+    while (errors.firstChild) errors.removeChild(errors.firstChild);
+    var intro = document.createElement("p");
+    intro.textContent = "Corrige esto y vuelve a generar la idea.";
+    var list = document.createElement("ul");
+    var li = document.createElement("li");
+    var link = document.createElement("a");
+    link.href = "#" + target.id;
+    link.textContent = message;
+    li.appendChild(link);
+    list.appendChild(li);
+    errors.appendChild(intro);
+    errors.appendChild(list);
+    errors.hidden = false;
+    target.setAttribute("aria-invalid", "true");
+    if (field !== "level") target.setAttribute("aria-errormessage", field + "-error");
+    msg.hidden = false;
+    msg.textContent = message;
+    document.getElementById("result").hidden = true;
+    setStatus(message);
+    target.focus();
+  }
+
+  function fillList(el, items) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+    var i;
+    for (i = 0; i < items.length; i++) {
+      var li = document.createElement("li");
+      li.textContent = items[i];
+      el.appendChild(li);
+    }
+  }
+
+  function render(plan) {
+    document.getElementById("spark-name").textContent = plan.title;
+    document.getElementById("spark-pitch").textContent = plan.idea;
+
+    var facts = document.getElementById("spark-facts");
+    var chips = [
+      plan.genreLabel,
+      plan.levelLabel,
+      plan.matchedWord ? "Palabra clave: " + plan.matchedWord : "Sin palabra de género"
+    ];
+    if (plan.secondaryLabel) chips.push("También: " + plan.secondaryLabel);
+    chips.push("Gratis, en este navegador");
+    fillList(facts, chips);
+
+    var loop = document.getElementById("loop");
+    while (loop.firstChild) loop.removeChild(loop.firstChild);
+    var j;
+    for (j = 0; j < plan.loop.length; j++) {
+      var step = document.createElement("li");
+      var strong = document.createElement("strong");
+      strong.textContent = plan.loop[j].label;
+      step.appendChild(strong);
+      step.appendChild(document.createTextNode(" " + plan.loop[j].text));
+      loop.appendChild(step);
+    }
+
+    fillList(document.getElementById("weekend"), plan.weekend);
+    fillList(document.getElementById("cut"), plan.cut);
+
+    var notes = document.getElementById("spark-notes");
+    while (notes.firstChild) notes.removeChild(notes.firstChild);
+    var paragraphs = [];
+    var n;
+    if (plan.blend) paragraphs.push(plan.blend);
+    for (n = 0; n < plan.toneNotes.length; n++) paragraphs.push(plan.toneNotes[n]);
+    for (n = 0; n < paragraphs.length; n++) {
+      var para = document.createElement("p");
+      para.textContent = paragraphs[n];
+      notes.appendChild(para);
+    }
+    notes.hidden = paragraphs.length === 0;
+
+    document.getElementById("stack-name").textContent = plan.stack.name;
+    fillList(document.getElementById("stack-details"), plan.stack.details);
+    document.getElementById("prompt").textContent = plan.prompt;
+    copyBtn.textContent = "Copiar prompt";
+    renderUpsell(plan);
+
+    var result = document.getElementById("result");
+    result.hidden = false;
+    var heading = document.getElementById("result-title");
+    heading.focus();
+    setStatus("Boceto listo para " + plan.title + ". " + plan.genreLabel + ", " + plan.levelLabel + ".");
+  }
+
+  function syncLevels() {
+    var labels = form.querySelectorAll(".level-opt");
+    var i;
+    for (i = 0; i < labels.length; i++) {
+      var input = labels[i].querySelector("input");
+      if (input && input.checked) labels[i].classList.add("is-selected");
+      else labels[i].classList.remove("is-selected");
+    }
+  }
+
+  function updateCount() {
+    if (idea.value.length > IDEA_MAX) idea.value = idea.value.slice(0, IDEA_MAX);
+    var n = idea.value.length;
+    count.textContent = n + " / " + IDEA_MAX;
+    if (n >= IDEA_MAX) count.classList.add("at-limit");
+    else count.classList.remove("at-limit");
+  }
+
+  function clearNode(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function lockPanel(message) {
+    var wrap = document.createElement("div");
+    var note = document.createElement("p");
+    note.className = "lock-note";
+    note.textContent = message;
+    var panel = document.createElement("div");
+    panel.className = "lock-panel";
+    panel.setAttribute("aria-hidden", "true");
+    var bars = document.createElement("div");
+    bars.className = "lock-bars";
+    var widths = ["100%", "96%", "88%", "93%", "70%"];
+    var i;
+    for (i = 0; i < widths.length; i++) {
+      var line = document.createElement("span");
+      line.className = "lock-line";
+      line.style.width = widths[i];
+      bars.appendChild(line);
+    }
+    var label = document.createElement("p");
+    label.className = "lock-label";
+    var tag = document.createElement("span");
+    tag.className = "lock-tag";
+    tag.textContent = "Bloqueado";
+    label.appendChild(tag);
+    panel.appendChild(bars);
+    panel.appendChild(label);
+    wrap.appendChild(note);
+    wrap.appendChild(panel);
+    return wrap;
+  }
+
+  function packHref(ideaText, levelValue) {
+    var params = new URLSearchParams();
+    var ideaParam = String(ideaText || "").replace(/\s+/g, " ").trim();
+    if (ideaParam.length > 256) ideaParam = ideaParam.slice(0, 256).trim();
+    params.set("idea", ideaParam);
+    params.set("level", levelValue === "vibe" ? "vibe" : "beginner");
+    return "/es/playforge/?" + params.toString() + "#checkout";
+  }
+
+  function renderUpsell(plan) {
+    var pack = plan.pack;
+    var forLine = document.getElementById("upsell-for");
+    var forText = plan.title + " · " + plan.levelLabel + " · plantilla de " + plan.genreLabel;
+    if (plan.secondaryLabel) forText += ". También encaja con " + plan.secondaryLabel + ". El esquema se queda en " + plan.genreLabel + ".";
+    forLine.textContent = forText;
+
+    document.getElementById("sketch-limit").textContent = "Este boceto gratis cubre el paso 1 de unos " + pack.stepCount + ".";
+
+    var gdd = document.getElementById("gdd-list");
+    clearNode(gdd);
+    var g;
+    for (g = 0; g < pack.gdd.length; g++) {
+      var section = pack.gdd[g];
+      var item = document.createElement("li");
+      var name = document.createElement("span");
+      name.className = "pack-name";
+      name.textContent = section.label;
+      item.appendChild(name);
+      if (section.value) {
+        var value = document.createElement("span");
+        value.className = "gdd-value";
+        value.textContent = section.value;
+        item.appendChild(value);
+      } else if (section.locked) {
+        var badge = document.createElement("span");
+        badge.className = "pack-badge is-locked";
+        badge.textContent = "Bloqueado";
+        item.appendChild(badge);
+      }
+      gdd.appendChild(item);
+    }
+    var gddLock = document.getElementById("gdd-lock");
+    clearNode(gddLock);
+    gddLock.appendChild(lockPanel("Los párrafos de estas secciones se escriben en el pack que enviamos por correo."));
+
+    var stepsHeading = document.getElementById("steps-heading");
+    stepsHeading.textContent = pack.stepCount + " pasos hasta un prototipo jugable";
+    document.getElementById("upsell-voice").textContent = pack.voice;
+    var steps = document.getElementById("step-list");
+    clearNode(steps);
+    var s;
+    for (s = 0; s < pack.steps.length; s++) {
+      var step = pack.steps[s];
+      var stepItem = document.createElement("li");
+      var index = document.createElement("span");
+      index.className = "pack-index";
+      index.textContent = String(s + 1);
+      var stepName = document.createElement("span");
+      stepName.className = "pack-name";
+      stepName.textContent = step.title;
+      stepItem.appendChild(index);
+      stepItem.appendChild(stepName);
+      if (step.included) {
+        var freeBadge = document.createElement("span");
+        freeBadge.className = "pack-badge is-free";
+        freeBadge.textContent = "Boceto gratis";
+        stepItem.appendChild(freeBadge);
+      }
+      steps.appendChild(stepItem);
+    }
+    var stepLock = document.getElementById("step-lock");
+    clearNode(stepLock);
+    stepLock.appendChild(lockPanel("Cada paso del correo dice también cómo se reconoce que está hecho. Esa parte no está en esta página."));
+
+    var promptCount = pack.prompts.length;
+    var promptsHeading = document.getElementById("prompts-heading");
+    promptsHeading.textContent = promptCount + " prompts de Cursor, en orden de construcción";
+    document.getElementById("prompts-note").textContent = "Solo los títulos. El prompt 1 es el prompt gratis de arriba. Los otros " + (promptCount - 1) + " se escriben en el pack que enviamos por correo, en este orden.";
+    var prompts = document.getElementById("prompt-list");
+    clearNode(prompts);
+    var p;
+    for (p = 0; p < pack.prompts.length; p++) {
+      var promptItem = document.createElement("li");
+      var promptIndex = document.createElement("span");
+      promptIndex.className = "pack-index";
+      promptIndex.textContent = String(p + 1);
+      var promptName = document.createElement("span");
+      promptName.className = "pack-name";
+      promptName.textContent = pack.prompts[p].title;
+      var promptBadge = document.createElement("span");
+      promptBadge.className = pack.prompts[p].free ? "pack-badge is-free" : "pack-badge is-locked";
+      promptBadge.textContent = pack.prompts[p].free ? "Gratis, arriba" : "Bloqueado";
+      promptItem.appendChild(promptIndex);
+      promptItem.appendChild(promptName);
+      promptItem.appendChild(promptBadge);
+      prompts.appendChild(promptItem);
+    }
+    var promptLock = document.getElementById("prompt-lock");
+    clearNode(promptLock);
+    promptLock.appendChild(lockPanel("El texto de los prompts está en el pack que enviamos por correo. Aquí solo están los títulos."));
+
+    var cta = document.getElementById("pack-cta");
+    cta.href = packHref(plan.idea, plan.level);
+    document.getElementById("upsell-edit").textContent = "Abre el formulario de $9 con esta idea y este nivel ya rellenos. Puedes editar los dos antes de PayPal. Al pagar, viajan con el pago.";
+  }
+
+  function selectedLevel() {
+    var picked = form.querySelector("input[name=level]:checked");
+    return picked ? picked.value : "";
+  }
+
+  function buttonFrom(node) {
+    while (node && node !== document) {
+      if (node.tagName === "BUTTON") return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  form.addEventListener("change", syncLevels);
+  syncLevels();
+  idea.addEventListener("input", updateCount);
+  updateCount();
+
+  document.getElementById("samples").addEventListener("click", function (event) {
+    var button = buttonFrom(event.target);
+    if (!button) return;
+    var sample = button.getAttribute("data-idea");
+    if (!sample) return;
+    idea.value = sample;
+    updateCount();
+    clearError();
+    idea.focus();
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    clearError();
+    var plan = Spark.generate(idea.value, selectedLevel(), "es");
+    if (!plan.ok) {
+      showError(plan.field || "idea", plan.error);
+      return;
+    }
+    render(plan);
+  });
+
+  function markCopied() {
+    copyBtn.textContent = "Copiado";
+    setStatus("Prompt copiado.");
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(function () {
+      copyBtn.textContent = "Copiar prompt";
+    }, 2000);
+  }
+
+  function fallbackCopy() {
+    var pre = document.getElementById("prompt");
+    var range = document.createRange();
+    range.selectNodeContents(pre);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (err) { copied = false; }
+    if (copied) markCopied();
+    else setStatus("El portapapeles está bloqueado. El prompt está seleccionado para que puedas copiarlo.");
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = document.getElementById("prompt").textContent;
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied, fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  var newsletter = document.querySelector("form.signup");
+  if (newsletter && (newsletter.getAttribute("method") || "").toLowerCase() === "get") {
+    newsletter.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var url = new URL(newsletter.getAttribute("action"), window.location.href);
+      new FormData(newsletter).forEach(function (value, key) {
+        url.searchParams.set(key, String(value));
+      });
+      window.location.assign(url.toString());
+    });
+  }
+})();
+</script>
+</body>
+</html>
