@@ -305,10 +305,11 @@ LANGS.forEach((L, l) => {
 urls.push("/playforge/");
 urls.push("/playforge/generator/");
 urls.push("/es/playforge/");
+urls.push("/es/playforge/generator/");
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${BASE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("CNAME", domain + "\n");
-write("llms.txt", `# StackPodium\n\n> ${X.tagline[0]}. Each use case has three ranked tools, the reason for each position and an entry price. Rankings are editorial, based on public documentation; prices were checked in October and November 2026.\n\n## Use cases\n\n${CASES.map((c) => `- [${c.t[0]}](${BASE}${url(0, c.id)}): ${c.r.map((r, j) => `${j + 1}. ${typeof T[r[0]][0] === "string" ? T[r[0]][0] : T[r[0]][0][0]}`).join(", ")}`).join("\n")}\n\n## Comparisons\n\n${COMPARE.map((p) => `- [${tname(p[0], 0)} vs ${tname(p[1], 0)}](${BASE}${url(0, cslug(p))})`).join("\n")}\n\n## Sponsorship\n\n- [Sponsor StackPodium](${BASE}/sponsor/): launch rates, valid until May 2027, for one newsletter slot per Friday issue ($${PAGES.SPONSOR_PRICES.newsletter}), a labelled Sponsored placement on the site ($${PAGES.SPONSOR_PRICES.placement} per month), both together ($${PAGES.SPONSOR_PRICES.bundle}, normally $${PAGES.SPONSOR_PRICES.newsletter + PAGES.SPONSOR_PRICES.placement} if bought separately), and a featured launch mention ($${PAGES.SPONSOR_PRICES.launch}). Sponsorship never changes rankings. Audience metrics are shared on request. Contact: [${PAGES.SPONSOR_EMAIL}](${SPONSOR_MAILTO}).\n\n## PlayForge\n\n- [PlayForge](${BASE}/playforge/): a StackPodium studio. Describe a video game idea, pay $9, and receive a Plan Pack by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Two levels: Beginner and Vibe coder. A $29 Premium that builds the browser prototype is not on sale yet. Sponsor PlayForge: [${PAGES.SPONSOR_EMAIL}](${SPONSOR_MAILTO}).\n- [Game Idea Spark](${BASE}/playforge/generator/): a free in-browser mini generator. Type a one-line game idea, pick Beginner or Vibe coder, and get a core loop, a weekend prototype scope, a recommended stack, and a first Cursor prompt. Nothing is uploaded.\n- [PlayForge en español](${BASE}/es/playforge/): the Spanish page for the same $9 Plan Pack. Describe a video game idea, pay $9, and receive a Plan Pack written in Spanish by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Levels: Principiante (nunca ha programado) and Vibe coder. A $29 Premium that builds the browser prototype is coming soon and is not for sale yet.\n\n## Languages\n\n${LANGS.map((L, l) => `- [${L.name}](${BASE}${url(l)})`).join("\n")}\n`);
+write("llms.txt", `# StackPodium\n\n> ${X.tagline[0]}. Each use case has three ranked tools, the reason for each position and an entry price. Rankings are editorial, based on public documentation; prices were checked in October and November 2026.\n\n## Use cases\n\n${CASES.map((c) => `- [${c.t[0]}](${BASE}${url(0, c.id)}): ${c.r.map((r, j) => `${j + 1}. ${typeof T[r[0]][0] === "string" ? T[r[0]][0] : T[r[0]][0][0]}`).join(", ")}`).join("\n")}\n\n## Comparisons\n\n${COMPARE.map((p) => `- [${tname(p[0], 0)} vs ${tname(p[1], 0)}](${BASE}${url(0, cslug(p))})`).join("\n")}\n\n## Sponsorship\n\n- [Sponsor StackPodium](${BASE}/sponsor/): launch rates, valid until May 2027, for one newsletter slot per Friday issue ($${PAGES.SPONSOR_PRICES.newsletter}), a labelled Sponsored placement on the site ($${PAGES.SPONSOR_PRICES.placement} per month), both together ($${PAGES.SPONSOR_PRICES.bundle}, normally $${PAGES.SPONSOR_PRICES.newsletter + PAGES.SPONSOR_PRICES.placement} if bought separately), and a featured launch mention ($${PAGES.SPONSOR_PRICES.launch}). Sponsorship never changes rankings. Audience metrics are shared on request. Contact: [${PAGES.SPONSOR_EMAIL}](${SPONSOR_MAILTO}).\n\n## PlayForge\n\n- [PlayForge](${BASE}/playforge/): a StackPodium studio. Describe a video game idea, pay $9, and receive a Plan Pack by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Two levels: Beginner and Vibe coder. A $29 Premium that builds the browser prototype is not on sale yet. Sponsor PlayForge: [${PAGES.SPONSOR_EMAIL}](${SPONSOR_MAILTO}).\n- [Game Idea Spark](${BASE}/playforge/generator/): a free in-browser mini generator. Type a one-line game idea, pick Beginner or Vibe coder, and get a core loop, a weekend prototype scope, a recommended stack, and a first Cursor prompt. Nothing is uploaded.\n- [PlayForge en español](${BASE}/es/playforge/): the Spanish page for the same $9 Plan Pack. Describe a video game idea, pay $9, and receive a Plan Pack written in Spanish by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Levels: Principiante (nunca ha programado) and Vibe coder. A $29 Premium that builds the browser prototype is coming soon and is not for sale yet.\n- [Generador de ideas de videojuegos](${BASE}/es/playforge/generator/): the Spanish Game Idea Spark. Type a one-line game idea, pick Principiante or Vibe coder, and get a core loop, a weekend prototype scope, a recommended stack, and a first Cursor prompt, with the page in Spanish. Free, in the browser. Nothing is uploaded. The sketch links on to the Spanish $9 Plan Pack.\n\n## Languages\n\n${LANGS.map((L, l) => `- [${L.name}](${BASE}${url(l)})`).join("\n")}\n`);
 // Hand-authored product pages live in /playforge and are copied through so a
 // clean build output still contains them, including subfolders such as the
 // generator. Edit the files in /playforge, not a copy.
@@ -325,9 +326,19 @@ function copyPlayforge(dir, rel) {
   }
 }
 copyPlayforge();
-// Spanish product page. Source of truth is es/playforge/index.html in the repo,
-// copied into the build output so a clean folder still contains it.
-const esPlayforge = path.join(__dirname, "..", "es", "playforge", "index.html");
-if (!fs.existsSync(esPlayforge)) throw new Error("Missing es/playforge/index.html");
-write("es/playforge/index.html", fs.readFileSync(esPlayforge));
+// Spanish product pages, including /es/playforge/generator/. Source of truth
+// is es/playforge/ in the repo, copied so a clean build still contains it.
+function copyEsPlayforge(dir, rel) {
+  if (!dir) dir = path.join(__dirname, "..", "es", "playforge");
+  if (!rel) rel = "es/playforge";
+  if (!fs.existsSync(dir)) throw new Error("Missing es/playforge/");
+  for (const name of fs.readdirSync(dir)) {
+    if (name === ".DS_Store") continue;
+    const from = path.join(dir, name);
+    const dest = rel + "/" + name;
+    if (fs.statSync(from).isDirectory()) copyEsPlayforge(from, dest);
+    else write(dest, fs.readFileSync(from));
+  }
+}
+copyEsPlayforge();
 console.log("pages:", urls.length);

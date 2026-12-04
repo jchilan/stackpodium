@@ -1,6 +1,7 @@
 /* Game Idea Spark. Loaded after playforge.css. */
 
 .spark-page .pf-hero h1 { max-width: 14ch; }
+.spark-es .pf-hero h1 { max-width: 22ch; }
 
 .spark-form {
   margin-top: 22px;

@@ -2,7 +2,10 @@
    Runs in the browser. No network calls. Templated plans plus keyword detection.
    The first mechanic keyword in the line picks the genre. "cozy" is a tone
    unless it is the only signal. Scary/spooky words are a tone unless nothing
-   else matches, in which case the sketch becomes horror. */
+   else matches, in which case the sketch becomes horror.
+   generate(idea, level) is English. generate(idea, level, "es") uses the
+   locale registered by spark-es.js for on-screen copy and Spanish keywords.
+   The Cursor prompt stays on this English template. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -620,8 +623,72 @@
     return { primary: primary, secondary: secondary, tones: tones };
   }
 
-  function workingTitle(raw) {
-    var t = raw.replace(/^(a|an|the)\s+/i, "");
+  var locales = {};
+
+  function addWords(item, extra) {
+    var i;
+    if (!extra) return;
+    if (!item.words) item.words = [];
+    for (i = 0; i < extra.length; i++) {
+      if (item.words.indexOf(extra[i]) === -1) item.words.push(extra[i]);
+    }
+  }
+
+  function assertSpanish(pack) {
+    var i, id, g, p, step;
+    if (!pack.genres || !pack.packs || !pack.errors || !pack.packCopy || !pack.stack || !pack.tones || !pack.levelLabel) {
+      throw new Error("Spanish locale is missing a section");
+    }
+    if (!pack.stack.vibe || !pack.stack.html || !pack.stack.p5 || !pack.stack.kaboom) {
+      throw new Error("Spanish stack copy is incomplete");
+    }
+    for (i = 0; i < GENRES.length; i++) {
+      id = GENRES[i].id;
+      g = pack.genres[id];
+      if (!g || !g.label || !g.gesture || !g.fit || !g.loop || g.loop.length !== 4 || !g.weekend || g.weekend.length !== 3 || !g.cut || g.cut.length !== 3) {
+        throw new Error("Spanish genre copy for " + id + " is incomplete");
+      }
+      for (step = 0; step < g.loop.length; step++) {
+        if (!g.loop[step].label || !g.loop[step].text) throw new Error("Spanish loop step for " + id);
+      }
+      p = pack.packs[id];
+      if (!p || p.prompts.length < 6 || p.prompts.length > 8 || p.beats.length !== 9) {
+        throw new Error("Spanish Plan Pack outline for " + id + " is incomplete");
+      }
+    }
+  }
+
+  function registerLocale(code, pack) {
+    var i;
+    if (!pack || locales[code]) return;
+    if (code === "es") assertSpanish(pack);
+    locales[code] = pack;
+    if (pack.extraWords) {
+      for (i = 0; i < GENRES.length; i++) addWords(GENRES[i], pack.extraWords[GENRES[i].id]);
+    }
+    if (pack.extraToneWords) {
+      for (i = 0; i < TONES.length; i++) addWords(TONES[i], pack.extraToneWords[TONES[i].id]);
+    }
+  }
+
+  function esOn(lang) {
+    return lang === "es" && locales.es ? locales.es : null;
+  }
+
+  function overlayGenre(genre, lang) {
+    var pack = esOn(lang);
+    if (!pack) return null;
+    return pack.genres[genre.id] || null;
+  }
+
+  function workingTitle(raw, lang) {
+    var t = raw;
+    if (lang === "es") {
+      t = t.replace(/^[¿¡]+\s*/, "");
+      t = t.replace(/^(un|una|unos|unas|el|la|los|las)\s+/i, "");
+    } else {
+      t = t.replace(/^(a|an|the)\s+/i, "");
+    }
     t = t.replace(/[.!?]+$/g, "");
     if (t.length > 72) {
       var sliced = t.slice(0, 72);
@@ -1223,47 +1290,54 @@
     }
   };
 
-  function packFor(level, genre, title) {
+  function packFor(level, genre, title, lang) {
     var template = PACK_TEMPLATES[genre.id] || PACK_TEMPLATES.generic;
+    var loc = esOn(lang);
+    var local = loc && loc.packs ? loc.packs[genre.id] : null;
+    var promptTitles = local && local.prompts ? local.prompts : template.prompts;
+    var beatTitles = local && local.beats ? local.beats : template.beats;
+    var copy = loc && loc.packCopy;
     var prompts = [];
     var steps = [];
     var i;
-    for (i = 0; i < template.prompts.length; i++) {
-      prompts.push({ title: template.prompts[i], free: i === 0 });
+    var gddLabels;
+    for (i = 0; i < promptTitles.length; i++) {
+      prompts.push({ title: promptTitles[i], free: i === 0 });
     }
     steps.push({
-      title: "Sketch the loop, the weekend scope, the stack, and the first prompt",
+      title: copy ? copy.sketch : "Sketch the loop, the weekend scope, the stack, and the first prompt",
       included: true
     });
     steps.push({
       title: level === "beginner"
-        ? "Open Cursor, create one empty HTML file, and learn the words the first prompt uses"
-        : "Create the Phaser 3, Vite, and TypeScript project and boot one scene",
+        ? (copy ? copy.openBeginner : "Open Cursor, create one empty HTML file, and learn the words the first prompt uses")
+        : (copy ? copy.openVibe : "Create the Phaser 3, Vite, and TypeScript project and boot one scene"),
       included: false
     });
-    for (i = 0; i < template.beats.length; i++) {
-      steps.push({ title: template.beats[i], included: false });
+    for (i = 0; i < beatTitles.length; i++) {
+      steps.push({ title: beatTitles[i], included: false });
     }
     steps.push({
       title: level === "beginner"
-        ? "Use the closing check: you can open the file, play the slice, and say what each part does"
-        : "Run the project, play the slice, and confirm there are no type errors",
+        ? (copy ? copy.closeBeginner : "Use the closing check: you can open the file, play the slice, and say what each part does")
+        : (copy ? copy.closeVibe : "Run the project, play the slice, and confirm there are no type errors"),
       included: false
     });
+    gddLabels = copy ? copy.gdd : ["Title", "The player", "The core action", "How a round starts and ends", "What the prototype leaves out"];
     return {
       stepCount: steps.length,
       steps: steps,
       prompts: prompts,
       gdd: [
-        { label: "Title", value: title, locked: false },
-        { label: "The player", value: "", locked: true },
-        { label: "The core action", value: "", locked: true },
-        { label: "How a round starts and ends", value: "", locked: true },
-        { label: "What the prototype leaves out", value: "", locked: true }
+        { label: gddLabels[0], value: title, locked: false },
+        { label: gddLabels[1], value: "", locked: true },
+        { label: gddLabels[2], value: "", locked: true },
+        { label: gddLabels[3], value: "", locked: true },
+        { label: gddLabels[4], value: "", locked: true }
       ],
       voice: level === "beginner"
-        ? "Beginner voice: each step says what to click, what the words mean, and how to tell that it worked."
-        : "Vibe coder voice: a shorter plan. Decisions and scope first, then the prompts, with no tour of the editor."
+        ? (copy ? copy.voiceBeginner : "Beginner voice: each step says what to click, what the words mean, and how to tell that it worked.")
+        : (copy ? copy.voiceVibe : "Vibe coder voice: a shorter plan. Decisions and scope first, then the prompts, with no tour of the editor.")
     };
   }
 
@@ -1282,50 +1356,85 @@
     }
   })();
 
-  function generate(idea, level) {
+  function generate(idea, level, lang) {
     var raw = String(idea || "").replace(/[\u200B-\u200D\uFEFF]/g, "").replace(/\s+/g, " ").trim();
+    var pack = esOn(lang);
+    var shown;
+    var secondary;
+    var toneNotes = [];
+    var toneNotesEn = [];
+    var blend = null;
+    var blendEn = null;
+    var stack;
+    var stackName;
+    var stackDetails;
+    var title;
+    var matchedWord;
+    var prompt;
+    var levelLabel;
+    var secondaryShown;
+    var i;
+    var esTone;
+    var block;
     if (raw.length > 180) raw = raw.slice(0, 180).trim();
-    if (!raw) return { ok: false, field: "idea", error: "Describe the game. One line is enough." };
-    if (raw.length < 3) return { ok: false, field: "idea", error: "Add a little more. One sentence is enough." };
+    if (!raw) return { ok: false, field: "idea", error: pack ? pack.errors.empty : "Describe the game. One line is enough." };
+    if (raw.length < 3) return { ok: false, field: "idea", error: pack ? pack.errors.short : "Add a little more. One sentence is enough." };
     if (level !== "beginner" && level !== "vibe") {
-      return { ok: false, field: "level", error: "Choose Beginner or Vibe coder." };
+      return { ok: false, field: "level", error: pack ? pack.errors.level : "Choose Beginner or Vibe coder." };
     }
     var found = analyze(raw.toLowerCase());
     var genre = found.primary.item;
-    var secondary = found.secondary;
-    var toneNotes = [];
-    var i;
-    for (i = 0; i < found.tones.length; i++) toneNotes.push(found.tones[i].note);
-    var blend = null;
-    if (secondary) {
-      blend = "Your line also reads as " + secondary.item.label + " (from \"" + secondary.word + "\"). Keep one piece of that: " + secondary.item.gesture + ". Leave the rest out of this prototype.";
+    shown = overlayGenre(genre, lang);
+    secondary = found.secondary;
+    for (i = 0; i < found.tones.length; i++) {
+      toneNotesEn.push(found.tones[i].note);
+      esTone = pack && pack.tones[found.tones[i].id];
+      toneNotes.push(esTone && esTone.note ? esTone.note : found.tones[i].note);
     }
-    var stack = stackFor(level, genre);
-    var title = workingTitle(raw);
-    var matchedWord = found.primary.word || "";
-    var prompt = buildPrompt(level, title, raw, genre, stack, genre.loop, genre.weekend, genre.cut, blend, toneNotes, matchedWord);
+    if (secondary) {
+      blendEn = "Your line also reads as " + secondary.item.label + " (from \"" + secondary.word + "\"). Keep one piece of that: " + secondary.item.gesture + ". Leave the rest out of this prototype.";
+      if (shown) {
+        secondaryShown = overlayGenre(secondary.item, lang);
+        blend = "Tu frase también se lee como " + secondaryShown.label + " (por «" + secondary.word + "»). Quédate con un solo rasgo de eso: " + secondaryShown.gesture + ". El resto, fuera de este prototipo.";
+      } else {
+        blend = blendEn;
+      }
+    }
+    stack = stackFor(level, genre);
+    stackName = stack.name;
+    stackDetails = stack.details;
+    if (shown && pack.stack) {
+      block = level === "vibe" ? pack.stack.vibe : (pack.stack[genre.lib] || pack.stack.kaboom);
+      stackName = block.name;
+      stackDetails = block.details(shown.fit);
+    }
+    title = workingTitle(raw, lang);
+    matchedWord = found.primary.word || "";
+    prompt = buildPrompt(level, title, raw, genre, stack, genre.loop, genre.weekend, genre.cut, blendEn, toneNotesEn, matchedWord);
+    levelLabel = level === "beginner" ? "Beginner" : "Vibe coder";
+    if (pack && pack.levelLabel && pack.levelLabel[level]) levelLabel = pack.levelLabel[level];
     return {
       ok: true,
       title: title,
       idea: raw,
       level: level,
-      levelLabel: level === "beginner" ? "Beginner" : "Vibe coder",
+      levelLabel: levelLabel,
       genreId: genre.id,
-      genreLabel: genre.label,
+      genreLabel: shown ? shown.label : genre.label,
       matchedWord: matchedWord,
       secondaryId: secondary ? secondary.id : null,
-      secondaryLabel: secondary ? secondary.item.label : null,
+      secondaryLabel: secondary ? (shown && secondaryShown ? secondaryShown.label : secondary.item.label) : null,
       secondaryWord: secondary ? secondary.word : null,
       blend: blend,
       toneNotes: toneNotes,
-      loop: genre.loop,
-      weekend: genre.weekend,
-      cut: genre.cut,
-      stack: { name: stack.name, details: stack.details },
+      loop: shown ? shown.loop : genre.loop,
+      weekend: shown ? shown.weekend : genre.weekend,
+      cut: shown ? shown.cut : genre.cut,
+      stack: { name: stackName, details: stackDetails },
       prompt: prompt,
-      pack: packFor(level, genre, title)
+      pack: packFor(level, genre, title, lang)
     };
   }
 
-  return { generate: generate };
+  return { generate: generate, registerLocale: registerLocale };
 });
