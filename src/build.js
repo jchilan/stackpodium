@@ -65,14 +65,45 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const pad = (n) => (n < 10 ? "0" + n : "" + n);
 const url = (l, slug) => "/" + LANGS[l].dir + (slug ? slug + "/" : "");
 
+// Visit/try CTAs for Lovable use the approved Impact link for stackpodium.com.
+// The tool record in src/data.html stays https://lovable.dev, so structured
+// data and any docs or pricing citation still name the official site.
+// Same-tab navigation matches every other outbound tool link (no target).
+const LOVABLE_SITE = "https://lovable.dev";
+const LOVABLE_AFFILIATE = "https://lovablelabs.pxf.io/4a9KK9";
+const AFFILIATE_NOTE = [
+  "Affiliate link. StackPodium may earn a commission. This does not affect rankings.",
+  "Link de afiliado. O StackPodium pode receber uma comissão. Isso não altera o ranking.",
+  "Enlace de afiliado. StackPodium puede ganar una comisión. Esto no afecta a los rankings.",
+  "联盟链接。StackPodium 可能因此获得佣金。这不影响排名。",
+];
+const AFFILIATE_COMPARE = [
+  "The Lovable link below is an affiliate link. StackPodium may earn a commission. This does not affect rankings.",
+  "O link da Lovable abaixo é um link de afiliado. O StackPodium pode receber uma comissão. Isso não altera o ranking.",
+  "El enlace de Lovable de abajo es un enlace de afiliado. StackPodium puede ganar una comisión. Esto no afecta a los rankings.",
+  "下方的 Lovable 链接是联盟链接。StackPodium 可能因此获得佣金。这不影响排名。",
+];
+function visitHref(href) {
+  return href === LOVABLE_SITE ? LOVABLE_AFFILIATE : href;
+}
+function visitRel(href) {
+  if (!String(href).startsWith("http")) return "";
+  return href === LOVABLE_AFFILIATE ? ' rel="sponsored nofollow noopener"' : ' rel="noopener"';
+}
+function affiliateNote(href, l) {
+  if (href !== LOVABLE_AFFILIATE) return "";
+  return `<p class="affiliate">${esc(AFFILIATE_NOTE[l])}</p>`;
+}
+
 function rankList(c, l) {
   return c.r.map((r, j) => {
     const t = T[r[0]];
     const name = typeof t[0] === "string" ? t[0] : t[0][l];
-    const href = t[1].startsWith("#") ? url(l, t[1].slice(1)) : t[1];
-    const rel = href.startsWith("http") ? ' rel="noopener"' : "";
+    const raw = t[1].startsWith("#") ? url(l, t[1].slice(1)) : t[1];
+    const href = raw.startsWith("http") ? visitHref(raw) : raw;
+    const rel = visitRel(href);
     const medal = esc(X.medal[l][j] || "");
-    return `<li class="${j === 0 ? "first " : ""}place"><span class="pos"><span class="medal-name">${medal}</span><b>${j + 1}</b></span><div class="place-body"><div class="tool"><a href="${esc(href)}"${rel}>${esc(name)}</a><span class="price">${esc(price(t[2], l))}</span></div><p class="why">${esc(r[1][l])}</p></div></li>`;
+    return `<li class="${j === 0 ? "first " : ""}place"><span class="pos"><span class="medal-name">${medal}</span><b>${j + 1}</b></span><div class="place-body"><div class="tool"><a href="${esc(href)}"${rel}>${esc(name)}</a>${affiliateNote(href, l)}<span class="price">${esc(price(t[2], l))}</span></div><p class="why">${esc(r[1][l])}</p></div></li>`;
   }).join("");
 }
 function caseArticle(c, i, l, heading, link) {
@@ -218,6 +249,8 @@ LANGS.forEach((L, l) => {
       itemListElement: c.r.map((r, j) => {
         const t = T[r[0]];
         const item = { "@type": "ListItem", position: j + 1, name: typeof t[0] === "string" ? t[0] : t[0][l], description: r[1][l] };
+        // Official product URL, not the visit CTA. An affiliate link here would
+        // present the tracker as the cited tool.
         if (t[1].startsWith("http")) item.url = t[1];
         return item;
       }),
@@ -262,8 +295,9 @@ LANGS.forEach((L, l) => {
     const copy = PAIRS.find((x) => x.ids[0] === a && x.ids[1] === b);
     if (!copy || !CT[a] || !CT[b]) throw new Error("Missing comparison copy for " + a + " vs " + b);
     const linkTool = (k) => {
-      const href = T[k][1];
-      const rel = String(href).startsWith("http") ? ' rel="noopener"' : "";
+      const raw = String(T[k][1]);
+      const href = raw.startsWith("http") ? visitHref(raw) : raw;
+      const rel = visitRel(href);
       return `<a href="${esc(href)}"${rel}>${esc(tname(k, l))}</a>`;
     };
     const fact = (key, label, mono) => `<tr><th scope="row">${esc(label)}</th><td data-col="${esc(A)}"${mono ? ' class="mono"' : ""}>${key === "price" ? esc(price(T[a][2], l)) : esc(CT[a][key][l])}</td><td data-col="${esc(B)}"${mono ? ' class="mono"' : ""}>${key === "price" ? esc(price(T[b][2], l)) : esc(CT[b][key][l])}</td></tr>`;
@@ -288,7 +322,8 @@ LANGS.forEach((L, l) => {
     const others = COMPARE.filter((q) => q !== p).map((q) => `<li><a href="${url(l, cslug(q))}">${esc(tname(q[0], l))} vs ${esc(tname(q[1], l))}</a></li>`).join("");
     const title = copy.title[l], desc = copy.desc[l];
     const verdict = `<p class="verdict">${esc(fill(CL.pick[l], A, copy.pick[l][0]))} ${esc(fill(CL.pick[l], B, copy.pick[l][1]))}</p>`;
-    const body = `<div class="single prose"><p class="crumb"><a href="${url(l)}">${esc(X.all[l])}</a></p><h1>${esc(title)}</h1>${verdict}<h2>${esc(CL.glance[l])}</h2>${facts}<p class="note">${esc(CL.note[l])}</p><h2>${esc(CL.where[l])}</h2>${ranks}${says(a, A)}${says(b, B)}<h2>${esc(CL.questions[l])}</h2><div class="faq">${faqHtml}</div><p class="note">${esc(UI.status[l])} ${esc(UI.foot2[l])}</p></div>
+    const lovableNote = a === "lovable" || b === "lovable" ? `<p class="affiliate">${esc(AFFILIATE_COMPARE[l])}</p>` : "";
+    const body = `<div class="single prose"><p class="crumb"><a href="${url(l)}">${esc(X.all[l])}</a></p><h1>${esc(title)}</h1>${verdict}<h2>${esc(CL.glance[l])}</h2>${lovableNote}${facts}<p class="note">${esc(CL.note[l])}</p><h2>${esc(CL.where[l])}</h2>${ranks}${says(a, A)}${says(b, B)}<h2>${esc(CL.questions[l])}</h2><div class="faq">${faqHtml}</div><p class="note">${esc(UI.status[l])} ${esc(UI.foot2[l])}</p></div>
 <div class="others"><h2>${esc(C.list[l])}</h2><ul>${others}</ul></div>`;
     const ld = {
       "@context": "https://schema.org", "@type": "FAQPage", name: title, description: desc, inLanguage: L.html, url: BASE + url(l, slug),
