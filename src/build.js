@@ -161,6 +161,10 @@ ${alt}
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 ${jsonLd}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip" href="#content">${esc(X.skip[l])}</a>
@@ -182,6 +186,9 @@ function write(rel, text) {
 }
 
 write("site.css", css);
+for (const icon of ["favicon.svg", "favicon.ico", "favicon-32.png", "apple-touch-icon.png"]) {
+  write(icon, fs.readFileSync(path.join(__dirname, "..", icon)));
+}
 
 write("sponsor.css", fs.readFileSync(path.join(__dirname, "sponsor.css"), "utf8"));
 
