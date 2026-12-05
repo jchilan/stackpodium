@@ -1,0 +1,70 @@
+# Publishes stackpodium.com without sites/.
+# sites/asesorias is a separate Vercel project and must not be in this deploy.
+#
+# GitHub Pages is still "Deploy from a branch" (main /), via the managed
+# pages-build-deployment workflow, which uploads the whole tree. This file
+# deploys only after the publishing source is switched to GitHub Actions.
+# Until then it does not upload or deploy anything.
+
+name: pages
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "sites/**"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: stackpodium-pages-actions
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      build_type: ${{ steps.pages.outputs.build_type }}
+    steps:
+      - name: Read Pages build type
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          t=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ] || [ -z "$t" ]; then
+            echo "build_type=unknown" >> "$GITHUB_OUTPUT"
+            echo "Could not read the Pages source. Not deploying."
+            exit 0
+          fi
+          echo "build_type=${t}" >> "$GITHUB_OUTPUT"
+          echo "Pages build_type=${t}"
+
+  deploy:
+    needs: detect
+    if: needs.detect.outputs.build_type == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Keep sites/asesorias out of GitHub Pages
+        run: rm -rf sites
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

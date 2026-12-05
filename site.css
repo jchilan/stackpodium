@@ -446,3 +446,18 @@ footer .brand span{color:#f0c14a}
   a.sub{white-space:normal;margin-left:0;display:inline-block}
   .top .wrap{padding-top:10px;padding-bottom:10px}
 }
+
+/* Own products. Not a ranking: no medals, no places. */
+.own{padding:36px 0;background:var(--tint);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.own h2{font-family:var(--display);font-weight:800;font-size:clamp(1.35rem,2.5vw,1.8rem);letter-spacing:-.02em;margin:0 0 14px}
+.own-card{max-width:640px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px}
+.own-label{display:inline-block;max-width:100%;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:var(--gold);color:#1b140d;font-family:var(--mono);font-size:.75rem;font-weight:800;letter-spacing:.02em;line-height:1.35;white-space:normal}
+.own-card h3{font-family:var(--display);font-weight:800;font-size:1.45rem;letter-spacing:-.02em;margin:0 0 8px}
+.own-card p{margin:0 0 10px;max-width:62ch}
+.own-note{color:var(--muted);font-size:.95rem}
+.own-price{font-family:var(--mono);font-size:.85rem;color:var(--ink)}
+.own-cta{margin:4px 0 0}
+.own-cta .cta{color:#1b140d}
+@media (max-width:640px){
+  .own-cta .cta{width:100%}
+}
