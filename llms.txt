@@ -1,53 +1,22 @@
 # StackPodium
 
-> AI tool rankings for vibe coders and builders. Each use case has three ranked tools, the reason for each position and an entry price. Rankings are editorial, based on public documentation; prices were checked in October and November 2026.
+> Sitio en español (es-ES) con dos servicios de software para autónomos, pequeñas empresas y asesorías en España.
 
-## Use cases
+## Servicios
 
-- [My first web app, with no coding experience](https://stackpodium.com/first-app/): 1. Lovable, 2. Bolt, 3. Replit
-- [A SaaS MVP with login, a database and payments](https://stackpodium.com/saas-mvp/): 1. Lovable, 2. Replit, 3. Bolt
-- [A polished interface or landing page, fast](https://stackpodium.com/interface/): 1. v0, 2. Lovable, 3. Bolt
-- [A mobile app](https://stackpodium.com/mobile-app/): 1. Bolt, 2. Emergent, 3. Replit
-- [Serious coding with an AI editor](https://stackpodium.com/ai-editor/): 1. Cursor, 2. GitHub Copilot, 3. Devin Desktop
-- [Hand long tasks to a coding agent](https://stackpodium.com/coding-agent/): 1. Claude Code, 2. Codex, 3. Gemini CLI
-- [An agent that automates a task, without code](https://stackpodium.com/no-code-agent/): 1. n8n, 2. Make, 3. Zapier
-- [A custom agent, with code](https://stackpodium.com/custom-agent/): 1. LangGraph, 2. CrewAI, 3. OpenAI Agents SDK
-- [A playable browser game this weekend](https://stackpodium.com/browser-game/): 1. Rosebud AI, 2. Coding agent + Three.js, 3. GDevelop
-- [An internal tool or a data dashboard](https://stackpodium.com/internal-tool/): 1. Replit, 2. Base44, 3. Lovable
+- [Cobra a tiempo](https://cobros.stackpodium.com): Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas. 19 €/mes + IVA, 14 días gratis. Alta y pago en https://cobros.stackpodium.com.
+- [Panel de migración a factura electrónica para asesorías](https://asesorias.stackpodium.com): Un panel para asesorías y gestorías: calcula qué fecha de obligación corresponde a cada cliente, prepara los avisos con IA y te muestra quién está listo y quién no. Tú revisas y envías desde tu correo. 149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia. No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico. Contratación en https://asesorias.stackpodium.com.
 
-## Comparisons
+## Páginas
 
-- [Lovable vs Bolt](https://stackpodium.com/compare/lovable-vs-bolt/)
-- [Lovable vs Replit](https://stackpodium.com/compare/lovable-vs-replit/)
-- [Bolt vs Replit](https://stackpodium.com/compare/bolt-vs-replit/)
-- [v0 vs Lovable](https://stackpodium.com/compare/v0-vs-lovable/)
-- [Cursor vs GitHub Copilot](https://stackpodium.com/compare/cursor-vs-github-copilot/)
-- [Cursor vs Devin Desktop](https://stackpodium.com/compare/cursor-vs-devin-desktop/)
-- [Cursor vs Windsurf](https://stackpodium.com/compare/cursor-vs-windsurf/)
-- [Claude Code vs Codex](https://stackpodium.com/compare/claude-code-vs-codex/)
-- [Claude Code vs Cursor](https://stackpodium.com/compare/claude-code-vs-cursor/)
-- [n8n vs Make](https://stackpodium.com/compare/n8n-vs-make/)
-- [n8n vs Zapier](https://stackpodium.com/compare/n8n-vs-zapier/)
-- [LangGraph vs CrewAI](https://stackpodium.com/compare/langgraph-vs-crewai/)
-- [Rosebud AI vs GDevelop](https://stackpodium.com/compare/rosebud-ai-vs-gdevelop/)
+- [Portada](https://stackpodium.com/)
+- [Aviso legal](https://stackpodium.com/aviso-legal/)
+- [Condiciones de contratación](https://stackpodium.com/condiciones/)
+- [Política de privacidad](https://stackpodium.com/privacidad/)
+- [Cookies](https://stackpodium.com/cookies/)
 
-## Sponsorship
+## Contacto
 
-- [Sponsor StackPodium](https://stackpodium.com/sponsor/): launch rates, valid until May 2027, for one newsletter slot per Friday issue ($49), a labelled Sponsored placement on the site ($99 per month), both together ($129, normally $148 if bought separately), and a featured launch mention ($19). Sponsorship never changes rankings. Audience metrics are shared on request. Contact: [sponsors@stackpodium.com](mailto:sponsors@stackpodium.com?subject=Sponsorship%20inquiry).
-
-## PlayForge
-
-- [PlayForge](https://stackpodium.com/playforge/): a StackPodium studio. Describe a video game idea, pay $9, and receive a Plan Pack by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Two levels: Beginner and Vibe coder. A $29 Premium that builds the browser prototype is not on sale yet. Sponsor PlayForge: [sponsors@stackpodium.com](mailto:sponsors@stackpodium.com?subject=Sponsorship%20inquiry).
-- [Game Idea Spark](https://stackpodium.com/playforge/generator/): a free in-browser mini generator. Type a one-line game idea, pick Beginner or Vibe coder, and get a core loop, a weekend prototype scope, a recommended stack, and a first Cursor prompt. Nothing is uploaded.
-- [PlayForge en español](https://stackpodium.com/es/playforge/): the Spanish page for the same $9 Plan Pack. Describe a video game idea, pay $9, and receive a Plan Pack written in Spanish by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Levels: Principiante (nunca ha programado) and Vibe coder. A $29 Premium that builds the browser prototype is coming soon and is not for sale yet.
-
-## Own products
-
-- [Cobra a tiempo](https://cobros.stackpodium.com): Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas. 19 €/mes + IVA, 14 días gratis. Own product of StackPodium. In Spanish, for freelancers and small businesses in Spain.
-
-## Languages
-
-- [English](https://stackpodium.com/)
-- [Português](https://stackpodium.com/pt/)
-- [Español](https://stackpodium.com/es/)
-- [中文](https://stackpodium.com/zh/)
+- joanpau.ch22@gmail.com
+- NIF: [PENDIENTE]
+- Domicilio: [PENDIENTE]

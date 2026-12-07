@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /sites/
 
 Sitemap: https://stackpodium.com/sitemap.xml

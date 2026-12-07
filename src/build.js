@@ -1,346 +1,514 @@
-// Builds the static public site from the data in the single-page artifact.
-// usage: node build.js <source index.html> <output dir> <domain>
-const fs = require("fs"), path = require("path"), vm = require("vm");
-const [src, out, domain] = process.argv.slice(2);
-const html = fs.readFileSync(src, "utf8");
-const css = fs.readFileSync(path.join(__dirname, "site.css"), "utf8");
-const js = html.match(/<script>([\s\S]*?)<\/script>/)[1].split("function esc(")[0];
-const ctx = {};
-vm.createContext(ctx);
-vm.runInContext(js + ";this.D={UI,CRIT,CASES,NEWS,T,price};", ctx);
-const { UI, CRIT, CASES, NEWS, T, price } = ctx.D;
+// Spanish finance site for stackpodium.com.
+// usage: node src/build.js <output-dir> <domain>
+// output-dir must be /tmp/<name> or <repo>/_site
+const fs = require("fs");
+const path = require("path");
 
-const PAGES = require("./pages.js");
-const SPONSOR_MAILTO = "mailto:" + PAGES.SPONSOR_EMAIL + "?subject=" + encodeURIComponent(PAGES.SPONSOR_SUBJECT);
-const { labels: CL, tools: CT, pairs: PAIRS } = require("./compare.js");
-const { newsletterSection, NEWSLETTER_SCRIPT } = require("./newsletter.js");
+const args = process.argv.slice(2);
+if (args.length < 2) {
+  console.error("usage: node src/build.js <output-dir> <domain>");
+  process.exit(1);
+}
+const domain = args[args.length - 1];
+const outArg = args[args.length - 2];
+if (!/^[a-z0-9.-]+$/.test(domain)) throw new Error("bad domain");
+
+const repo = path.resolve(__dirname, "..");
+const out = path.resolve(outArg);
+if (out === repo) throw new Error("Refusing to build into the repo root");
+if (out === path.join(repo, "sites") || out.startsWith(path.join(repo, "sites") + path.sep)) {
+  throw new Error("Refusing to build into sites/");
+}
+if (out === "/" || out === "/tmp" || out === "/home" || out === "/agent") {
+  throw new Error("Refusing to wipe " + out);
+}
+const allowed = out.startsWith("/tmp/") || out === path.join(repo, "_site");
+if (!allowed) throw new Error("Output must be /tmp/<dir> or <repo>/_site");
+if (fs.existsSync(out) && fs.lstatSync(out).isSymbolicLink()) throw new Error("output is a symlink");
+fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
+
 const BASE = "https://" + domain;
-const LANGS = [
-  { code: "en", html: "en", dir: "", name: "English" },
-  { code: "pt", html: "pt-BR", dir: "pt/", name: "Português" },
-  { code: "es", html: "es", dir: "es/", name: "Español" },
-  { code: "zh", html: "zh-Hans", dir: "zh/", name: "中文" },
-];
-const X = {
-  tagline: ["AI tool rankings for vibe coders and builders", "Rankings de ferramentas de IA para vibe coders e builders", "Rankings de herramientas de IA para vibe coders y builders", "面向 vibe coder 和开发者的 AI 工具排名"],
-  all: ["All use cases", "Todos os casos de uso", "Todos los casos de uso", "全部场景"],
-  other: ["Other use cases", "Outros casos de uso", "Otros casos de uso", "其他场景"],
-  updated: ["Updated November 2026", "Atualizado em novembro de 2026", "Actualizado en noviembre de 2026", "更新于 2026 年 11 月"],
-  nlh: ["The weekly podium, by email", "O pódio da semana, por e-mail", "El podio de la semana, por correo", "每周榜单，邮件送达"],
-  nlp: ["One short email every Friday: which tools moved up or down a podium, and the launches that matter.", "Um e-mail curto toda sexta-feira: quais ferramentas subiram ou desceram no pódio e os lançamentos que importam. Em inglês.", "Un correo corto cada viernes: qué herramientas suben o bajan en algún podio y los lanzamientos que importan. En inglés.", "每周五一封简短邮件：哪些工具在榜单上升或下降，以及值得关注的新发布。邮件为英文。"],
-  nlb: ["Subscribe", "Assinar", "Suscribirme", "订阅"],
-  skip: ["Skip to content", "Ir para o conteúdo", "Saltar al contenido", "跳到正文"],
-  navLabel: ["Sections", "Seções", "Secciones", "页面栏目"],
-  langLabel: ["Language", "Idioma", "Idioma", "语言"],
-  full: ["See the full ranking", "Ver o ranking completo", "Ver el ranking completo", "查看完整排名"],
-  navCompare: ["Comparisons", "Comparações", "Comparativas", "对比"],
-  menu: ["Menu", "Menu", "Menú", "菜单"],
-  more: ["More", "Mais", "Más", "更多"],
-  nlShort: ["Newsletter", "Boletim", "Boletín", "周报"],
-  medal: [
-    ["Gold", "Silver", "Bronze"],
-    ["Ouro", "Prata", "Bronze"],
-    ["Oro", "Plata", "Bronce"],
-    ["金", "银", "铜"],
-  ],
-};
-const MARK = `<svg class="mark" viewBox="0 0 36 28" aria-hidden="true" focusable="false"><rect class="m2" x="0" y="10" width="10" height="18" rx="2"/><rect class="m1" x="13" y="0" width="10" height="28" rx="2"/><rect class="m3" x="26" y="16" width="10" height="12" rx="2"/></svg>`;
-const LANG_SHORT = ["EN", "PT", "ES", "ZH"];
-const COMPARE = [["lovable","bolt"],["lovable","replit"],["bolt","replit"],["v0","lovable"],["cursor","copilot"],["cursor","devin"],["cursor","windsurf"],["claude","codex"],["claude","cursor"],["n8n","make"],["n8n","zapier"],["langgraph","crewai"],["rosebud","gdevelop"]];
-const C = {
-  list: ["Head-to-head comparisons", "Comparações diretas", "Comparativas directas", "两两对比"],
-  title: ["{A} vs {B}: which one to pick", "{A} vs {B}: qual escolher", "{A} vs {B}: cuál elegir", "{A} 与 {B}：该选哪个"],
-  desc: ["Where {A} and {B} rank on StackPodium's podiums, with prices and the reason for each position.", "Onde {A} e {B} ficam nos pódios do StackPodium, com preços e o motivo de cada posição.", "En qué puesto quedan {A} y {B} en los podios de StackPodium, con precios y el motivo de cada puesto.", "{A} 和 {B} 在 StackPodium 各榜单中的名次、价格以及每个名次的理由。"],
-  intro: ["We don't name one overall winner: the right pick depends on what you are building. This is how the two compare in each use case where at least one of them is on the podium.", "Não apontamos um vencedor geral: a escolha certa depende do que você está construindo. Veja como os dois se comparam em cada caso de uso em que pelo menos um deles está no pódio.", "No damos un ganador general: la elección correcta depende de lo que estés construyendo. Así se comparan los dos en cada caso de uso en el que al menos uno está en el podio.", "我们不评选总冠军：选哪个取决于你要做什么。下面是两者在各个使用场景中的对比（至少有一方上榜的场景）。"],
-  usecase: ["Use case", "Caso de uso", "Caso de uso", "使用场景"],
-  off: ["Not on this podium", "Fora deste pódio", "Fuera de este podio", "未上榜"],
-  price: ["Entry price", "Preço de entrada", "Precio de entrada", "入门价格"],
-  say: ["What we say about {A}", "O que dizemos sobre {A}", "Lo que decimos de {A}", "我们对 {A} 的评价"],
-};
-const tname = (k, l) => (typeof T[k][0] === "string" ? T[k][0] : T[k][0][l]);
-const cslug = (p) => "compare/" + [tname(p[0], 0), tname(p[1], 0)].map((n) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).join("-vs-");
-const fill = (t, a, b) => t.replace(/\{A\}/g, a).replace(/\{B\}/g, b || "");
-const rankOf = (c, k) => { const i = c.r.findIndex((r) => r[0] === k); return i < 0 ? 0 : i + 1; };
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const pad = (n) => (n < 10 ? "0" + n : "" + n);
-const url = (l, slug) => "/" + LANGS[l].dir + (slug ? slug + "/" : "");
+const EMAIL = "joanpau.ch22@gmail.com";
+const MAILTO = "mailto:" + EMAIL;
+const COBROS = "https://cobros.stackpodium.com";
+const ASESORIAS = "https://asesorias.stackpodium.com";
+const IMPACT = "53d8f414-ba12-4a21-8424-015dca09712f";
+const UPDATED = "5 de diciembre de 2026";
 
-function rankList(c, l) {
-  return c.r.map((r, j) => {
-    const t = T[r[0]];
-    const name = typeof t[0] === "string" ? t[0] : t[0][l];
-    const href = t[1].startsWith("#") ? url(l, t[1].slice(1)) : t[1];
-    const rel = href.startsWith("http") ? ' rel="noopener"' : "";
-    const medal = esc(X.medal[l][j] || "");
-    return `<li class="${j === 0 ? "first " : ""}place"><span class="pos"><span class="medal-name">${medal}</span><b>${j + 1}</b></span><div class="place-body"><div class="tool"><a href="${esc(href)}"${rel}>${esc(name)}</a><span class="price">${esc(price(t[2], l))}</span></div><p class="why">${esc(r[1][l])}</p></div></li>`;
-  }).join("");
+const COBRA_COPY = "Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas.";
+const PANEL_COPY = "Un panel para asesorías y gestorías: calcula qué fecha de obligación corresponde a cada cliente, prepara los avisos con IA y te muestra quién está listo y quién no. Tú revisas y envías desde tu correo.";
+const PANEL_LIMIT = "No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico.";
+const COBRA_PRICE = "19 €/mes + IVA, 14 días gratis";
+const PANEL_PRICE = "149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia.";
+
+const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#12382f"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#f4faf7" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const P = (label) => `<strong class="pending">[${esc(label)}]</strong>`;
+
+function write(rel, text) {
+  const file = path.join(out, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text);
 }
-function caseArticle(c, i, l, heading, link) {
-  const title = link ? `<a href="${url(l, c.id)}">${esc(c.t[l])}</a>` : esc(c.t[l]);
-  const more = link ? `<p class="more"><a href="${url(l, c.id)}">${esc(X.full[l])}</a></p>` : "";
-  return `<article class="case" id="${c.id}"><header class="case-head"><span class="num">${esc(UI["case"][l])} ${pad(i + 1)}</span><${heading}>${title}</${heading}><p class="who">${esc(c.who[l])}</p></header><ol class="rank">${rankList(c, l)}</ol><p class="extra">${c.x[l]}</p>${more}</article>`;
+
+function nav(onHome) {
+  const href = (id) => (onHome ? "#" + id : "/#" + id);
+  return `<nav class="nav" aria-label="Secciones"><a href="${href("servicios")}">Servicios</a><a href="${href("como-funciona")}">Cómo funciona</a><a href="${href("quienes-somos")}">Nosotros</a><a href="${href("contacto")}">Contacto</a></nav>`;
 }
-function langSwitch(l, slug) {
-  return LANGS.map((L, k) => `<a href="${url(k, slug)}" lang="${L.html}"${k === l ? ' aria-current="true"' : ""}><span class="lfull">${L.name}</span><span class="lshort">${LANG_SHORT[k]}</span></a>`).join("");
-}
-function navLinks(l, opts) {
-  const sponsor = PAGES.find((p) => p.slug === "sponsor");
-  return `<a href="${url(l)}#cases">${esc(UI.nav1[l])}</a><a href="${url(l)}#compare">${esc(X.navCompare[l])}</a><a href="${url(l)}#method">${esc(UI.nav2[l])}</a><a href="${url(l)}#changes">${esc(UI.nav3[l])}</a><a href="${url(l, "sponsor")}">${esc(sponsor.label[l])}</a>${opts.extraNav || ""}`;
-}
-function siteHeader(l, slug, opts) {
-  const links = navLinks(l, opts);
-  const label = esc(X.navLabel[l]);
-  return `<header class="top"><div class="wrap">
-<a class="brand" href="${url(l)}">${MARK}Stack<span>Podium</span></a>
-<nav class="navdesk" aria-label="${label}">${links}</nav>
-<div class="langs" role="group" aria-label="${esc(X.langLabel[l])}">${langSwitch(l, slug)}</div>
-<details class="navmob"><summary>${esc(X.menu[l])}</summary><nav aria-label="${label}">${links}</nav></details>
-</div></header>`;
-}
-function siteFooter(l, slug) {
-  const sponsor = PAGES.find((p) => p.slug === "sponsor");
-  const privacy = PAGES.find((p) => p.slug === "privacy");
-  const cases = CASES.map((c) => `<li><a href="${url(l, c.id)}">${esc(c.t[l])}</a></li>`).join("");
-  const comps = COMPARE.map((p) => `<li><a href="${url(l, cslug(p))}">${esc(tname(p[0], l))} vs ${esc(tname(p[1], l))}</a></li>`).join("");
-  // Every English footer links to /playforge/. Spanish links to the Spanish
-  // product page from the home page, the browser-game ranking, and the Rosebud
-  // comparison: the three surfaces called out for this launch.
-  const playHref = l === 0 ? "/playforge/" : l === 2 && (slug === "" || slug === "browser-game" || slug === "compare/rosebud-ai-vs-gdevelop") ? "/es/playforge/" : "";
-  const play = playHref ? `<li><a href="${playHref}">PlayForge</a></li>` : "";
-  return `<footer><div class="wrap foot">
-<div class="foot-brand"><a class="brand" href="${url(l)}">${MARK}Stack<span>Podium</span></a><p>${esc(UI.foot1[l])}</p><p>${esc(UI.foot2[l])}</p><p class="updated">${esc(X.updated[l])}</p></div>
-<nav aria-labelledby="foot-cases"><h2 id="foot-cases">${esc(UI.nav1[l])}</h2><ul>${cases}</ul></nav>
-<nav aria-labelledby="foot-compare"><h2 id="foot-compare">${esc(X.navCompare[l])}</h2><ul>${comps}</ul></nav>
-<div class="foot-more"><h2 id="foot-more">${esc(X.more[l])}</h2><ul>
-<li><a href="#newsletter">${esc(X.nlShort[l])}</a></li>
-<li><a href="${url(l, "sponsor")}">${esc(sponsor.label[l])}</a></li>
-<li><a href="${esc(SPONSOR_MAILTO)}">${esc(PAGES.SPONSOR_EMAIL)}</a></li>
-<li><a href="${url(l, "privacy")}">${esc(privacy.label[l])}</a></li>
-${play}<li><a href="https://x.com/stackpodium" rel="noopener">X (@stackpodium)</a></li>
-</ul><div class="langs" role="group" aria-label="${esc(X.langLabel[l])}">${langSwitch(l, slug)}</div></div>
+
+function footer(current) {
+  const item = (href, label) => {
+    const here = current === href ? ' aria-current="page"' : "";
+    return `<a href="${href}"${here}>${label}</a>`;
+  };
+  return `<footer class="bottom"><div class="wrap">
+<nav class="legal" aria-label="Información legal">${item("/aviso-legal/", "Aviso legal")}${item("/condiciones/", "Condiciones")}${item("/privacidad/", "Privacidad")}${item("/cookies/", "Cookies")}</nav>
+<p class="fine">Titular: Joan Pau Chilan. NIF: ${P("PENDIENTE")}. Domicilio: ${P("PENDIENTE")}. <a href="${MAILTO}">${esc(EMAIL)}</a></p>
+<p class="fine">© 2026 StackPodium</p>
 </div></footer>`;
 }
-function orgLd() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: "StackPodium",
-    url: BASE + "/",
-    sameAs: ["https://x.com/stackpodium"],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "sponsorships",
-      email: PAGES.SPONSOR_EMAIL,
-      url: SPONSOR_MAILTO,
-    },
-  };
-}
-function page(l, slug, title, desc, body, ld, opts) {
-  opts = opts || {};
-  const alt = LANGS.map((L, k) => `<link rel="alternate" hreflang="${L.html}" href="${BASE}${url(k, slug)}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="${BASE}${url(0, slug)}">`;
-  const blocks = [orgLd()].concat(Array.isArray(ld) ? ld : [ld]);
-  const jsonLd = blocks.map((b) => `<script type="application/ld+json">${JSON.stringify(b)}</script>`).join("\n");
-  const nl = newsletterSection(l, opts.compact ? "compact" : "full", { heading: X.nlh[l], blurb: X.nlp[l], submit: X.nlb[l] });
+
+function shell({ title, description, canonicalPath, body, jsonLd, onHome }) {
+  const canonical = BASE + canonicalPath;
+  const blocks = jsonLd || [];
+  const ld = blocks
+    .map((obj) => `<script type="application/ld+json">${JSON.stringify(obj).replace(/</g, "\\u003c")}</script>`)
+    .join("\n");
   return `<!DOCTYPE html>
-<html lang="${LANGS[l].html}">
+<html lang="es-ES">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name='impact-site-verification' value='53d8f414-ba12-4a21-8424-015dca09712f'>
+<meta name='impact-site-verification' value='${IMPACT}'>
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${BASE}${url(l, slug)}">
-${alt}
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
 <meta property="og:site_name" content="StackPodium">
 <meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${BASE}${url(l, slug)}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta name="theme-color" content="#12382f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
-${jsonLd}
+${ld}
 </head>
 <body>
-<a class="skip" href="#content">${esc(X.skip[l])}</a>
-${siteHeader(l, slug, opts)}
-<main id="content">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top"><div class="wrap bar">
+<a class="brand" href="/">${MARK}Stack<b>Podium</b></a>
+${nav(onHome)}
+</div></header>
+<main id="contenido">
 ${body}
-${nl}
 </main>
-${siteFooter(l, slug)}
-<script>${NEWSLETTER_SCRIPT}</script>
+${footer(canonicalPath)}
 </body>
 </html>
 `;
 }
-function write(rel, text) {
-  const f = path.join(out, rel);
-  fs.mkdirSync(path.dirname(f), { recursive: true });
-  fs.writeFileSync(f, text);
+
+const orgLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "StackPodium",
+  url: BASE + "/",
+  email: EMAIL,
+  areaServed: "ES",
+  knowsLanguage: "es-ES",
+};
+
+const homeDesc = "Cobra a tiempo (19 €/mes + IVA, 14 días gratis) y un panel para ordenar la migración a la factura electrónica en asesorías (149 €/mes + IVA por despacho, sin prueba gratuita).";
+const homeLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "StackPodium",
+  url: BASE + "/",
+  inLanguage: "es-ES",
+  description: homeDesc,
+};
+
+const homeBody = `<section class="hero" id="servicios" aria-labelledby="titulo"><div class="wrap">
+<h1 id="titulo">Dos servicios</h1>
+<p class="lede">Para autónomos, pequeñas empresas y asesorías. El alta y el pago se hacen en la web de cada servicio.</p>
+<div class="services">
+<article class="offer offer-a" id="cobra" aria-labelledby="cobra-title">
+<p class="kicker">Autónomos y pequeñas empresas</p>
+<h2 id="cobra-title">Cobra a tiempo</h2>
+<p class="price">${esc(COBRA_PRICE)}</p>
+<div class="card-foot"><a class="btn" href="${COBROS}">Pruébalo gratis</a></div>
+</article>
+<article class="offer offer-b" id="panel" aria-labelledby="panel-title">
+<p class="kicker">Asesorías y gestorías</p>
+<h2 id="panel-title">Panel de migración a factura electrónica para asesorías</h2>
+<p class="blurb">${esc(PANEL_COPY)}</p>
+<p class="limit">${esc(PANEL_LIMIT)}</p>
+<p class="price">${esc(PANEL_PRICE)}</p>
+<div class="card-foot"><a class="btn" href="${ASESORIAS}">Contratar</a></div>
+</article>
+<section class="detail detail-a" aria-labelledby="cobra-title">
+<h3>Qué hace Cobra a tiempo</h3>
+<p>${esc(COBRA_COPY)}</p>
+</section>
+<section class="detail detail-b" aria-labelledby="panel-title">
+<h3>Qué hace el panel</h3>
+<p>Es la primera versión: lo que llegue después no tiene fecha comprometida.</p>
+<p>149 € al mes por despacho, IVA no incluido. Cancelas cuando quieras y el servicio sigue hasta el final del periodo ya pagado.</p>
+</section>
+</div>
+</div></section>
+<section class="band" id="como-funciona" aria-labelledby="como-title"><div class="wrap">
+<h2 id="como-title">Cómo funciona</h2>
+<div class="how">
+<article>
+<h3>Cobra a tiempo</h3>
+<ol>
+<li><span class="n">1</span><span>El agente programa los recordatorios de las facturas que siguen pendientes.</span></li>
+<li><span class="n">2</span><span>Los redacta con tu tono.</span></li>
+<li><span class="n">3</span><span>Tú los apruebas con un clic.</span></li>
+</ol>
+</article>
+<article>
+<h3>Panel para asesorías</h3>
+<ol>
+<li><span class="n">1</span><span>Calcula la fecha de obligación de cada cliente y muestra la fuente.</span></li>
+<li><span class="n">2</span><span>Prepara los avisos con IA para que tú los revises.</span></li>
+<li><span class="n">3</span><span>Los envías desde tu correo. El panel no se conecta a la AEAT.</span></li>
+</ol>
+</article>
+</div>
+</div></section>
+<section class="block" id="quienes-somos" aria-labelledby="quienes-title"><div class="wrap">
+<h2 id="quienes-title">Quiénes somos</h2>
+<div class="who">
+<p>StackPodium es el sitio de Joan Pau Chilan. Hacemos dos herramientas para el trabajo administrativo en España: una para que autónomos y pequeñas empresas preparen los recordatorios de las facturas pendientes, y un panel para que las asesorías ordenen la migración a la factura electrónica, cliente a cliente.</p>
+<p>${esc(PANEL_LIMIT)}</p>
+<p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
+</div>
+</div></section>
+<section class="block" id="contacto" aria-labelledby="contacto-title"><div class="wrap">
+<h2 id="contacto-title">Contacto</h2>
+<div class="contact-box">
+<p>Para una duda sobre los servicios o sobre el tratamiento de tus datos, escribe a <a class="mail" href="${MAILTO}">${esc(EMAIL)}</a>.</p>
+<a class="btn" href="${MAILTO}">Enviar un correo</a>
+</div>
+</div></section>`;
+
+write("index.html", shell({
+  title: "StackPodium | Cobros y factura electrónica",
+  description: homeDesc,
+  canonicalPath: "/",
+  body: homeBody,
+  jsonLd: [orgLd, homeLd],
+  onHome: true,
+}));
+
+function legalPage(slug, title, description, inner) {
+  const body = `<div class="page"><div class="wrap prose"><p class="crumb"><a href="/">Portada</a></p><h1>${esc(title)}</h1>${inner}<p>Actualizado el ${esc(UPDATED)}.</p></div></div>`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description,
+    inLanguage: "es-ES",
+    url: BASE + "/" + slug + "/",
+  };
+  write(slug + "/index.html", shell({
+    title: title + " | StackPodium",
+    description,
+    canonicalPath: "/" + slug + "/",
+    body,
+    jsonLd: [orgLd, ld],
+    onHome: false,
+  }));
 }
 
-write("site.css", css);
+const idList = `<ul>
+<li>Titular: Joan Pau Chilan.</li>
+<li>NIF: ${P("PENDIENTE")}.</li>
+<li>Domicilio: ${P("PENDIENTE")}.</li>
+<li>Correo: <a href="${MAILTO}">${esc(EMAIL)}</a>.</li>
+<li>Datos registrales: ${P("PENDIENTE")}.</li>
+<li>Sitio: <a href="${BASE}/">${esc(BASE)}/</a>.</li>
+</ul>`;
 
-write("sponsor.css", fs.readFileSync(path.join(__dirname, "sponsor.css"), "utf8"));
+legalPage(
+  "aviso-legal",
+  "Aviso legal",
+  "Identificación del titular de stackpodium.com y objeto del sitio. NIF y domicilio pendientes.",
+  `<p>Este aviso se refiere a stackpodium.com. Los datos marcados como ${P("PENDIENTE")} están sin cerrar.</p>
+<h2>Identificación</h2>
+${idList}
+<h2>Objeto</h2>
+<p>El sitio presenta dos servicios de software. Cobra a tiempo es para autónomos y pequeñas empresas; el alta y el pago están en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de migración a la factura electrónica es para asesorías y gestorías; la contratación está en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
+<p>${esc(PANEL_LIMIT)}</p>
+<h2>Propiedad intelectual</h2>
+<p>Los textos, el nombre StackPodium y el diseño de este sitio corresponden a su titular. Hace falta permiso para copiarlos con fines de explotación. Los nombres de terceros que aparezcan corresponden a sus titulares.</p>
+<h2>Responsabilidad</h2>
+<p>La información es general. No es una recomendación personalizada ni asesoramiento fiscal o jurídico. cobros.stackpodium.com y asesorias.stackpodium.com tienen su propio funcionamiento.</p>
+<h2>Uso del sitio</h2>
+<p>Usa el sitio de forma lícita y sin interferir en su funcionamiento.</p>
+<h2>Legislación</h2>
+<p>Se aplica la ley española. Fuero: ${P("PENDIENTE")}.</p>`
+);
 
-// Own product, outside every ranking. English and Spanish homepages only,
-// so the other language homes stay as they are. Not added to ItemList JSON-LD.
-function ownProducts(l) {
-  if (l !== 0 && l !== 2) return "";
-  const heading = l === 2 ? "Nuestros productos" : "Our own products";
-  const note = l === 0 ? `<p class="own-note">In Spanish, for freelancers and small businesses in Spain.</p>` : "";
-  return `<section class="own" id="own-products" aria-labelledby="own-title"><div class="wrap"><h2 id="own-title">${esc(heading)}</h2><article class="own-card"><p class="own-label">Own product / Producto propio de StackPodium</p><h3>Cobra a tiempo</h3><p>Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas.</p>${note}<p class="own-price">19 €/mes + IVA, 14 días gratis.</p><p class="own-cta"><a class="cta" href="https://cobros.stackpodium.com">Pruébalo gratis</a></p></article></div></section>\n`;
+legalPage(
+  "condiciones",
+  "Condiciones de contratación",
+  "Precios de Cobra a tiempo y del panel para asesorías. La contratación se cierra en la web de cada servicio.",
+  `<p>Estas condiciones informan de los precios publicados hoy. El contrato no se firma en stackpodium.com: se cierra en la web de cada servicio. Lo marcado como ${P("PENDIENTE")} o ${P("PENDIENTE DE DECIDIR")} no está cerrado.</p>
+<h2>Identificación</h2>
+${idList}
+<h2>Dónde se contrata</h2>
+<p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
+<h2>Cobra a tiempo</h2>
+<p>${esc(COBRA_COPY)}</p>
+<ul>
+<li>Precio: 19 € al mes, IVA no incluido.</li>
+<li>Prueba: 14 días gratis.</li>
+<li>Para autónomos y pequeñas empresas.</li>
+<li>Cancelación, renovación y reembolsos: ${P("PENDIENTE")}.</li>
+</ul>
+<h2>Panel de migración a factura electrónica</h2>
+<p>${esc(PANEL_COPY)}</p>
+<ul>
+<li>Precio: 149 € al mes por despacho, IVA no incluido.</li>
+<li>Sin prueba gratuita.</li>
+<li>Sin permanencia: cancelas cuando quieras y el servicio sigue hasta el final del periodo ya pagado.</li>
+<li>Se cobra al activar el acceso.</li>
+<li>${P("PENDIENTE DE DECIDIR: reembolso del primer mes en los primeros 14 días.")}</li>
+<li>${P("PENDIENTE DE DECIDIR: plazas de fundador y pago anual.")}</li>
+</ul>
+<p>${esc(PANEL_LIMIT)}</p>
+<p>Es la primera versión del producto. Lo que llegue después no tiene fecha comprometida.</p>
+<h2>Precios</h2>
+<p>Los precios de esta web no incluyen el IVA. El servicio no incluye un resultado económico concreto.</p>
+<h2>Legislación</h2>
+<p>Se aplica la ley española. Fuero: ${P("PENDIENTE")}.</p>`
+);
+
+legalPage(
+  "privacidad",
+  "Política de privacidad",
+  "Qué datos trata stackpodium.com: una web informativa, sin cuentas, sin lista de correo, sin analítica y sin cookies propias.",
+  `<p>Esta política cubre stackpodium.com. El alta en Cobra a tiempo y la contratación del panel se hacen en sus propias webs, con su propia información sobre datos. El pago con tarjeta lo recoge Stripe en esos flujos; esta web no ve el número de la tarjeta.</p>
+<h2>Responsable</h2>
+${idList}
+<h2>Qué datos hay en esta web</h2>
+<ul>
+<li>No hay cuentas, formularios, lista de correo ni zona de clientes.</li>
+<li>No instalamos cookies.</li>
+<li>No usamos analítica ni publicidad.</li>
+<li>Si escribes a <a href="${MAILTO}">${esc(EMAIL)}</a>, tratamos tu correo, el mensaje y los datos que incluyas, para responderte.</li>
+<li>El alojamiento es GitHub Pages. El servidor puede registrar la dirección IP, la fecha y el identificador del navegador por seguridad y operación. Conservación de esos registros: ${P("PENDIENTE: plazo, que depende del alojamiento")}.</li>
+</ul>
+<h2>Finalidad y base jurídica</h2>
+<ul>
+<li>Mostrar la web: interés legítimo en informar de los dos servicios.</li>
+<li>Responder tu correo: interés legítimo en atender la consulta, o medidas precontractuales si preguntas por un servicio.</li>
+</ul>
+<p>No elaboramos perfiles y no enviamos publicidad. No hay lista de correo.</p>
+<h2>Destinatarios</h2>
+<p>GitHub aloja la web. No vendemos datos ni los cedemos para publicidad. Si la ley lo exige, podríamos comunicarlos a una autoridad.</p>
+<h2>Transferencias</h2>
+<p>GitHub puede tratar datos de registro fuera del Espacio Económico Europeo. ${P("PENDIENTE: detalle de garantías, revisado por un abogado")}.</p>
+<h2>Conservación</h2>
+<p>Los correos se conservan el tiempo necesario para atender la consulta y las obligaciones legales. ${P("PENDIENTE: plazos concretos")}.</p>
+<h2>Encargo en el panel</h2>
+<p>Si una asesoría contrata el panel, el tratamiento de los datos de sus clientes se rige por el contrato de ese servicio. ${P("PENDIENTE: texto definitivo del contrato de encargo, revisado por un abogado")}.</p>
+<h2>Derechos</h2>
+<p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad, y retirar el consentimiento cuando el tratamiento se base en él, escribiendo a <a href="${MAILTO}">${esc(EMAIL)}</a>. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener noreferrer">aepd.es</a>).</p>
+<h2>Menores</h2>
+<p>El sitio no se dirige a menores de 14 años.</p>`
+);
+
+legalPage(
+  "cookies",
+  "Cookies",
+  "stackpodium.com no instala cookies propias ni de analítica. Por eso no hay banner de consentimiento.",
+  `<p>Esta web no instala cookies propias ni de terceros. No hay analítica, ni publicidad, ni una lista de correo.</p>
+<p>No mostramos un banner de consentimiento: no hay cookies no necesarias que aceptar.</p>
+<p>Al salir hacia <a href="${COBROS}">cobros.stackpodium.com</a> o <a href="${ASESORIAS}">asesorias.stackpodium.com</a>, incluido el pago en esos sitios, esos servicios pueden usar sus propias cookies. Su información se aplica allí.</p>
+<p>Puedes borrar las cookies que ya tenga tu navegador desde su configuración. Esta web no las necesita para funcionar.</p>
+<p>Si más adelante usáramos cookies no necesarias, actualizaremos esta página y pediremos consentimiento antes.</p>`
+);
+
+const CASES = ["first-app", "saas-mvp", "interface", "mobile-app", "ai-editor", "coding-agent", "no-code-agent", "custom-agent", "browser-game", "internal-tool"];
+const COMPARES = ["lovable-vs-bolt", "lovable-vs-replit", "bolt-vs-replit", "v0-vs-lovable", "cursor-vs-github-copilot", "cursor-vs-devin-desktop", "cursor-vs-windsurf", "claude-code-vs-codex", "claude-code-vs-cursor", "n8n-vs-make", "n8n-vs-zapier", "langgraph-vs-crewai", "rosebud-ai-vs-gdevelop"];
+const LANGS = ["", "pt/", "es/", "zh/"];
+const reserved = new Set(["aviso-legal/", "condiciones/", "privacidad/", "cookies/"]);
+const redirectDirs = [];
+const seen = new Set();
+function addDir(slug) {
+  if (!slug.endsWith("/")) throw new Error("dir redirect must end with /: " + slug);
+  if (seen.has(slug) || reserved.has(slug)) throw new Error("bad redirect " + slug);
+  seen.add(slug);
+  redirectDirs.push(slug);
 }
-const urls = [];
-LANGS.forEach((L, l) => {
-  // home
-  const rail = CASES.map((c, i) => `<li><a href="#${c.id}"><span class="idx">${pad(i + 1)}</span>${esc(c.t[l])}</a></li>`).join("");
-  const cases = CASES.map((c, i) => caseArticle(c, i, l, "h2", true)).join("\n");
-  const crit = CRIT.map((c) => `<li><span class="w">${c[0]}</span><h3>${esc(c[1][l])}</h3><p>${esc(c[2][l])}</p></li>`).join("");
-  const newsWhen = { "Nov 2026": "2026-11", "Jun 2026": "2026-06", "Feb 2026": "2026-02" };
-  const news = NEWS.map((x) => {
-    const dt = newsWhen[x[0][0]];
-    return `<li><time${dt ? ` datetime="${dt}"` : ""}>${esc(x[0][l])}</time><div><h3>${esc(x[1][l])}</h3><p>${esc(x[2][l])} <a class="src" href="${esc(x[3])}" rel="noopener">${esc(UI.src[l])}: ${esc(x[4])}</a></p></div></li>`;
-  }).join("");
-  const studio = l === 0 ? `<p class="studio"><a href="/playforge/">PlayForge</a> is a StackPodium studio. Describe a video game, pay $9, and get a plan pack by email within 24 hours.</p>` : l === 2 ? `<p class="studio"><a href="/es/playforge/">PlayForge</a> es un estudio de StackPodium. Describe un videojuego, paga $9 y recibe un Plan Pack en español por correo en menos de 24 horas.</p>` : "";
-  const heroNl = newsletterSection(l, "compact", { heading: X.nlh[l], blurb: X.nlp[l], submit: X.nlb[l] }, "hero");
-  const home = `<section class="hero"><div class="wrap hero-grid"><div class="hero-copy"><h1>${esc(UI.h1[l])}</h1><p class="lede">${esc(UI.intro[l])}</p>${studio}<p class="status"><span>${esc(UI.status[l])}</span></p></div><div class="hero-card"><div class="podium-art" aria-hidden="true"><span class="step silver"><b>2</b></span><span class="step gold"><b>1</b></span><span class="step bronze"><b>3</b></span></div>${heroNl}</div></div></section>
-${ownProducts(l)}<nav class="jump" id="cases" aria-label="${esc(UI.nav1[l])}"><div class="wrap"><h2>${esc(UI.rail[l])}</h2><ol>${rail}</ol></div></nav>
-<div class="wrap cases">${cases}</div>
-<section class="block" id="compare"><div class="wrap"><h2>${esc(C.list[l])}</h2><ul class="cmplist">${COMPARE.map((p) => `<li><a href="${url(l, cslug(p))}"><span class="vsname">${esc(tname(p[0], l))}</span><span class="vs">vs</span><span class="vsname">${esc(tname(p[1], l))}</span></a></li>`).join("")}</ul></div></section>
-<section class="block" id="method"><div class="wrap"><h2>${esc(UI.nav2[l])}</h2><p>${esc(UI.method[l])}</p><ul class="criteria">${crit}</ul></div></section>
-<section class="block" id="changes"><div class="wrap"><h2>${esc(UI.newsh[l])}</h2><p>${esc(UI.newsp[l])}</p><ul class="news">${news}</ul></div></section>`;
-  const homeLd = { "@context": "https://schema.org", "@type": "WebSite", name: "StackPodium", url: BASE + url(l), inLanguage: L.html, description: UI.intro[l] };
-  const homeOpts = l === 0 ? { extraNav: `<a href="/playforge/">PlayForge</a>` } : l === 2 ? { extraNav: `<a href="/es/playforge/">PlayForge</a>` } : {};
-  write(L.dir + "index.html", page(l, "", "StackPodium | " + X.tagline[l], UI.intro[l], home, homeLd, homeOpts));
-  urls.push(url(l));
-  // one page per use case
-  CASES.forEach((c, i) => {
-    const others = CASES.filter((o) => o.id !== c.id).map((o) => `<li><a href="${url(l, o.id)}">${esc(o.t[l])}</a></li>`).join("");
-    const body = `<div class="single"><p class="crumb"><a href="${url(l)}">${esc(X.all[l])}</a></p>${caseArticle(c, i, l, "h1", false)}<p class="note">${esc(UI.status[l])} ${esc(UI.foot2[l])}</p></div>
-<div class="others"><h2>${esc(X.other[l])}</h2><ul>${others}</ul></div>`;
-    const ld = {
-      "@context": "https://schema.org", "@type": "ItemList", name: c.t[l], description: c.who[l], inLanguage: L.html, url: BASE + url(l, c.id),
-      itemListElement: c.r.map((r, j) => {
-        const t = T[r[0]];
-        const item = { "@type": "ListItem", position: j + 1, name: typeof t[0] === "string" ? t[0] : t[0][l], description: r[1][l] };
-        if (t[1].startsWith("http")) item.url = t[1];
-        return item;
-      }),
-    };
-    write(L.dir + c.id + "/index.html", page(l, c.id, c.t[l] + " | StackPodium", c.who[l], body, ld));
-    urls.push(url(l, c.id));
-  });
-});
-
-const OG_LOCALE = { en: "en_US", pt: "pt_BR", es: "es_ES", zh: "zh_CN" };
-function sponsorHead(title, desc, locale) {
-  return [
-    `<link rel="stylesheet" href="/sponsor.css">`,
-    `<meta property="og:locale" content="${esc(locale)}">`,
-    `<meta name="twitter:card" content="summary">`,
-    `<meta name="twitter:site" content="@stackpodium">`,
-    `<meta name="twitter:title" content="${esc(title)}">`,
-    `<meta name="twitter:description" content="${esc(desc)}">`,
-  ].join("\n");
+for (const lang of LANGS) {
+  if (lang) addDir(lang);
+  for (const id of CASES) addDir(lang + id + "/");
+  for (const page of ["sponsor/", "privacy/"]) addDir(lang + page);
+  for (const pair of COMPARES) addDir(lang + "compare/" + pair + "/");
 }
-LANGS.forEach((L, l) => {
-  PAGES.forEach((P) => {
-    const klass = P.slug === "sponsor" ? "single prose sponsor-page" : "single prose";
-    const body = `<div class="${klass}"><p class="crumb"><a href="${url(l)}">${esc(X.all[l])}</a></p><h1>${esc(P.title[l])}</h1>${P.body[l]}</div>`;
-    const ld = { "@context": "https://schema.org", "@type": "WebPage", name: P.title[l], description: P.desc[l], inLanguage: L.html, url: BASE + url(l, P.slug) };
-    const fullTitle = P.title[l] + " | StackPodium";
-    let html = page(l, P.slug, fullTitle, P.desc[l], body, ld);
-    if (P.slug === "sponsor") {
-      html = html.replace(
-        '<link rel="stylesheet" href="/site.css">',
-        `<link rel="stylesheet" href="/site.css">\n${sponsorHead(fullTitle, P.desc[l], OG_LOCALE[L.code])}`
-      );
-    }
-    write(L.dir + P.slug + "/index.html", html);
-    urls.push(url(l, P.slug));
-  });
-});
+addDir("playforge/");
+addDir("playforge/generator/");
+addDir("es/playforge/");
+if (redirectDirs.length !== 106) throw new Error("expected 106 directory redirects, got " + redirectDirs.length);
 
-LANGS.forEach((L, l) => {
-  COMPARE.forEach((p) => {
-    const [a, b] = p, A = tname(a, l), B = tname(b, l), slug = cslug(p);
-    const copy = PAIRS.find((x) => x.ids[0] === a && x.ids[1] === b);
-    if (!copy || !CT[a] || !CT[b]) throw new Error("Missing comparison copy for " + a + " vs " + b);
-    const linkTool = (k) => {
-      const href = T[k][1];
-      const rel = String(href).startsWith("http") ? ' rel="noopener"' : "";
-      return `<a href="${esc(href)}"${rel}>${esc(tname(k, l))}</a>`;
-    };
-    const fact = (key, label, mono) => `<tr><th scope="row">${esc(label)}</th><td data-col="${esc(A)}"${mono ? ' class="mono"' : ""}>${key === "price" ? esc(price(T[a][2], l)) : esc(CT[a][key][l])}</td><td data-col="${esc(B)}"${mono ? ' class="mono"' : ""}>${key === "price" ? esc(price(T[b][2], l)) : esc(CT[b][key][l])}</td></tr>`;
-    const facts = `<div class="tablewrap"><table class="cmp facts"><caption class="sr">${esc(A)} vs ${esc(B)}</caption><thead><tr><th scope="col"><span class="sr">${esc(CL.compared[l])}</span></th><th scope="col">${linkTool(a)}</th><th scope="col">${linkTool(b)}</th></tr></thead><tbody>${fact("price", CL.price[l], true)}${fact("best", CL.best[l])}${fact("model", CL.model[l])}${fact("exit", CL.exit[l])}${fact("curve", CL.curve[l])}</tbody></table></div>`;
-    // A renamed product can show the podium slot of its current name. This does not add a place on the ranking pages.
-    const rankKey = (k) => (copy.rankAs && copy.rankAs[k]) || k;
-    const rows = CASES.map((c) => ({ c, ra: rankOf(c, rankKey(a)), rb: rankOf(c, rankKey(b)) })).filter((x) => x.ra || x.rb);
-    const cell = (n) => {
-      if (!n) return `<span class="offp">${esc(C.off[l])}</span>`;
-      const medal = n === 1 ? "gold" : n === 2 ? "silver" : "bronze";
-      return `<b class="rk ${medal}${n === 1 ? " top" : ""}">#${n}</b>`;
-    };
-    const ranks = `<div class="tablewrap"><table class="cmp"><thead><tr><th scope="col">${esc(C.usecase[l])}</th><th scope="col">${esc(A)}</th><th scope="col">${esc(B)}</th></tr></thead><tbody>${rows.map((x) => `<tr><td><a href="${url(l)}#${x.c.id}">${esc(x.c.t[l])}</a> <a class="sub" href="${url(l, x.c.id)}">${esc(CL.full[l])}</a></td><td>${cell(x.ra)}</td><td>${cell(x.rb)}</td></tr>`).join("")}</tbody></table></div>`;
-    const says = (k, N) => {
-      const key = rankKey(k);
-      const items = CASES.filter((c) => rankOf(c, key));
-      if (!items.length) return "";
-      return `<h2>${esc(fill(C.say[l], N))}</h2><ul>${items.map((c) => `<li><b>${esc(c.t[l])}</b> (#${rankOf(c, key)}): ${esc(c.r[rankOf(c, key) - 1][1][l])}</li>`).join("")}</ul>`;
-    };
-    const faqs = copy.faqs.concat([CL.priceFaq]);
-    const faqHtml = faqs.map((item) => `<div class="qa"><h3>${esc(item.q[l])}</h3><p>${esc(item.a[l])}</p></div>`).join("");
-    const others = COMPARE.filter((q) => q !== p).map((q) => `<li><a href="${url(l, cslug(q))}">${esc(tname(q[0], l))} vs ${esc(tname(q[1], l))}</a></li>`).join("");
-    const title = copy.title[l], desc = copy.desc[l];
-    const verdict = `<p class="verdict">${esc(fill(CL.pick[l], A, copy.pick[l][0]))} ${esc(fill(CL.pick[l], B, copy.pick[l][1]))}</p>`;
-    const body = `<div class="single prose"><p class="crumb"><a href="${url(l)}">${esc(X.all[l])}</a></p><h1>${esc(title)}</h1>${verdict}<h2>${esc(CL.glance[l])}</h2>${facts}<p class="note">${esc(CL.note[l])}</p><h2>${esc(CL.where[l])}</h2>${ranks}${says(a, A)}${says(b, B)}<h2>${esc(CL.questions[l])}</h2><div class="faq">${faqHtml}</div><p class="note">${esc(UI.status[l])} ${esc(UI.foot2[l])}</p></div>
-<div class="others"><h2>${esc(C.list[l])}</h2><ul>${others}</ul></div>`;
-    const ld = {
-      "@context": "https://schema.org", "@type": "FAQPage", name: title, description: desc, inLanguage: L.html, url: BASE + url(l, slug),
-      mainEntity: faqs.map((item) => ({ "@type": "Question", name: item.q[l], acceptedAnswer: { "@type": "Answer", text: item.a[l] } })),
-    };
-    write(L.dir + slug + "/index.html", page(l, slug, title + " | StackPodium", desc, body, ld, { compact: true }));
-    urls.push(url(l, slug));
-  });
-});
+const redirectFiles = ["playforge/thanks.html"];
 
-// /playforge/ and /es/playforge/ are hand-authored HTML, not emitted above,
-// so a rebuild does not regenerate the product pages. thanks.html is noindex.
-// /playforge/generator/ is hand-authored too and is a public free page.
-urls.push("/playforge/");
-urls.push("/playforge/generator/");
-urls.push("/es/playforge/");
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${BASE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
-write("robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\n`);
+function redirectHtml() {
+  const target = BASE + "/";
+  return `<!DOCTYPE html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página movida | StackPodium</title>
+<link rel="canonical" href="${target}">
+<meta http-equiv="refresh" content="0; url=${target}">
+<meta name='impact-site-verification' value='${IMPACT}'>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.5;color:#14241f}a{color:#0f5c4c}</style>
+</head>
+<body>
+<p>Esta página se ha movido. <a href="${target}">Ir a la portada de StackPodium</a>.</p>
+<script>location.replace(${JSON.stringify(target)});</script>
+</body>
+</html>
+`;
+}
+for (const slug of redirectDirs) write(slug + "index.html", redirectHtml());
+for (const file of redirectFiles) write(file, redirectHtml());
+write("404.html", redirectHtml());
+
+const pages = ["/", "/aviso-legal/", "/condiciones/", "/privacidad/", "/cookies/"];
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${BASE}${p}</loc><lastmod>2026-12-05</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /sites/\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("CNAME", domain + "\n");
-write("llms.txt", `# StackPodium\n\n> ${X.tagline[0]}. Each use case has three ranked tools, the reason for each position and an entry price. Rankings are editorial, based on public documentation; prices were checked in October and November 2026.\n\n## Use cases\n\n${CASES.map((c) => `- [${c.t[0]}](${BASE}${url(0, c.id)}): ${c.r.map((r, j) => `${j + 1}. ${typeof T[r[0]][0] === "string" ? T[r[0]][0] : T[r[0]][0][0]}`).join(", ")}`).join("\n")}\n\n## Comparisons\n\n${COMPARE.map((p) => `- [${tname(p[0], 0)} vs ${tname(p[1], 0)}](${BASE}${url(0, cslug(p))})`).join("\n")}\n\n## Sponsorship\n\n- [Sponsor StackPodium](${BASE}/sponsor/): launch rates, valid until May 2027, for one newsletter slot per Friday issue ($${PAGES.SPONSOR_PRICES.newsletter}), a labelled Sponsored placement on the site ($${PAGES.SPONSOR_PRICES.placement} per month), both together ($${PAGES.SPONSOR_PRICES.bundle}, normally $${PAGES.SPONSOR_PRICES.newsletter + PAGES.SPONSOR_PRICES.placement} if bought separately), and a featured launch mention ($${PAGES.SPONSOR_PRICES.launch}). Sponsorship never changes rankings. Audience metrics are shared on request. Contact: [${PAGES.SPONSOR_EMAIL}](${SPONSOR_MAILTO}).\n\n## PlayForge\n\n- [PlayForge](${BASE}/playforge/): a StackPodium studio. Describe a video game idea, pay $9, and receive a Plan Pack by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Two levels: Beginner and Vibe coder. A $29 Premium that builds the browser prototype is not on sale yet. Sponsor PlayForge: [${PAGES.SPONSOR_EMAIL}](${SPONSOR_MAILTO}).\n- [Game Idea Spark](${BASE}/playforge/generator/): a free in-browser mini generator. Type a one-line game idea, pick Beginner or Vibe coder, and get a core loop, a weekend prototype scope, a recommended stack, and a first Cursor prompt. Nothing is uploaded.\n- [PlayForge en español](${BASE}/es/playforge/): the Spanish page for the same $9 Plan Pack. Describe a video game idea, pay $9, and receive a Plan Pack written in Spanish by email within 24 hours (a design one-pager, a prototype build plan, and prompts for Cursor or a similar AI coding tool). Levels: Principiante (nunca ha programado) and Vibe coder. A $29 Premium that builds the browser prototype is coming soon and is not for sale yet.\n\n## Own products\n\n- [Cobra a tiempo](https://cobros.stackpodium.com): Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas. 19 €/mes + IVA, 14 días gratis. Own product of StackPodium. In Spanish, for freelancers and small businesses in Spain.\n\n## Languages\n\n${LANGS.map((L, l) => `- [${L.name}](${BASE}${url(l)})`).join("\n")}\n`);
-// Hand-authored product pages live in /playforge and are copied through so a
-// clean build output still contains them, including subfolders such as the
-// generator. Edit the files in /playforge, not a copy.
-function copyPlayforge(dir, rel) {
-  if (!dir) dir = path.join(__dirname, "..", "playforge");
-  if (!rel) rel = "playforge";
-  if (!fs.existsSync(dir)) return;
+write(".nojekyll", "");
+write("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#12382f"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#f4faf7" stroke-width="2" stroke-linecap="round"/></svg>\n`);
+write("site.css", fs.readFileSync(path.join(__dirname, "site.css")));
+write("llms.txt", `# StackPodium
+
+> Sitio en español (es-ES) con dos servicios de software para autónomos, pequeñas empresas y asesorías en España.
+
+## Servicios
+
+- [Cobra a tiempo](${COBROS}): ${COBRA_COPY} ${COBRA_PRICE}. Alta y pago en ${COBROS}.
+- [Panel de migración a factura electrónica para asesorías](${ASESORIAS}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${ASESORIAS}.
+
+## Páginas
+
+- [Portada](${BASE}/)
+- [Aviso legal](${BASE}/aviso-legal/)
+- [Condiciones de contratación](${BASE}/condiciones/)
+- [Política de privacidad](${BASE}/privacidad/)
+- [Cookies](${BASE}/cookies/)
+
+## Contacto
+
+- ${EMAIL}
+- NIF: [PENDIENTE]
+- Domicilio: [PENDIENTE]
+`);
+
+if (fs.existsSync(path.join(out, "sites"))) throw new Error("sites/ must not be emitted");
+
+const banned = [
+  /beehiiv/i,
+  /vercel/i,
+  /buy\.stripe\.com/i,
+  /lovable/i,
+  /playforge/i,
+  /affiliate/i,
+  /zapier/i,
+  /patrocin/i,
+  /newsletter/i,
+  /bolet[ií]n/i,
+  /boletim/i,
+  /ingresos/i,
+  /millones/i,
+  /rentabilidad/i,
+  /copilot/i,
+  /replit/i,
+  /windsurf/i,
+  /gdevelop/i,
+  /rosebud/i,
+  /vibe coder/i,
+  /hreflang/i,
+  /fonts\.googleapis\.com/,
+  /fonts\.gstatic\.com/,
+  /google-analytics/i,
+  /googletagmanager/i,
+];
+
+function walk(dir, files) {
   for (const name of fs.readdirSync(dir)) {
-    if (name === ".DS_Store") continue;
-    const from = path.join(dir, name);
-    const dest = rel + "/" + name;
-    if (fs.statSync(from).isDirectory()) copyPlayforge(from, dest);
-    else write(dest, fs.readFileSync(from));
+    const file = path.join(dir, name);
+    if (fs.statSync(file).isDirectory()) walk(file, files);
+    else files.push(file);
+  }
+  return files;
+}
+const files = walk(out, []);
+for (const file of files) {
+  if (!/\.(html|txt|xml|css|svg)$/.test(file)) continue;
+  const text = fs.readFileSync(file, "utf8");
+  for (const rule of banned) {
+    if (rule.test(text)) throw new Error("banned " + rule + " in " + path.relative(out, file));
   }
 }
-copyPlayforge();
-// Spanish product page. Source of truth is es/playforge/index.html in the repo,
-// copied into the build output so a clean folder still contains it.
-const esPlayforge = path.join(__dirname, "..", "es", "playforge", "index.html");
-if (!fs.existsSync(esPlayforge)) throw new Error("Missing es/playforge/index.html");
-write("es/playforge/index.html", fs.readFileSync(esPlayforge));
-// sites/asesorias is a separate Vercel project (asesorias.stackpodium.com).
-// This generator must not copy it into the GitHub Pages output.
-if (fs.existsSync(path.join(out, "sites"))) {
-  throw new Error("sites/ must not be emitted into the GitHub Pages build");
+
+const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
+const required = [
+  'lang="es-ES"',
+  COBRA_COPY,
+  COBRA_PRICE,
+  "Pruébalo gratis",
+  COBROS,
+  "Panel de migración a factura electrónica para asesorías",
+  PANEL_COPY,
+  PANEL_LIMIT,
+  "149 €/mes + IVA por despacho",
+  "Sin prueba gratuita",
+  ASESORIAS,
+  ">Contratar<",
+  "/aviso-legal/",
+  "/condiciones/",
+  "/privacidad/",
+  "/cookies/",
+  "[PENDIENTE]",
+];
+for (const bit of required) {
+  if (!home.includes(bit)) throw new Error("homepage missing: " + bit);
 }
-console.log("pages:", urls.length);
+if (/<script(?![^>]*type="application\/ld\+json")/i.test(home)) throw new Error("homepage has a non-ld script");
+if (home.includes('http-equiv="refresh"')) throw new Error("homepage must not refresh");
+
+const sitemap = fs.readFileSync(path.join(out, "sitemap.xml"), "utf8");
+const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+const expectLocs = pages.map((p) => BASE + p);
+if (locs.join("\n") !== expectLocs.join("\n")) throw new Error("sitemap mismatch\n" + locs.join("\n"));
+if (sitemap.includes("/sites/")) throw new Error("sitemap lists sites/");
+
+let refreshCount = 0;
+for (const file of files) {
+  if (!file.endsWith(".html")) continue;
+  const text = fs.readFileSync(file, "utf8");
+  if (text.includes('http-equiv="refresh"')) {
+    refreshCount += 1;
+    if (!text.includes('rel="canonical" href="' + BASE + '/"')) throw new Error("redirect missing canonical: " + file);
+  }
+}
+if (refreshCount !== redirectDirs.length + redirectFiles.length + 1) {
+  throw new Error("refresh pages: " + refreshCount);
+}
+
+fs.writeFileSync(path.join("/tmp", "stackpodium-redirects.txt"), redirectDirs.concat(redirectFiles).join("\n") + "\n");
+console.log("pages: " + pages.length);
+console.log("redirects: " + (redirectDirs.length + redirectFiles.length));
+console.log("output: " + out);

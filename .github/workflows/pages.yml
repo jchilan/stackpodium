@@ -1,10 +1,11 @@
-# Publishes stackpodium.com without sites/.
-# sites/asesorias is a separate Vercel project and must not be in this deploy.
+# Builds the public site and deploys that folder only.
+# sites/asesorias/ stays in the repository and is not part of the artifact.
+# asesorias.stackpodium.com is published from its own repository.
 #
-# GitHub Pages is still "Deploy from a branch" (main /), via the managed
-# pages-build-deployment workflow, which uploads the whole tree. This file
-# deploys only after the publishing source is switched to GitHub Actions.
-# Until then it does not upload or deploy anything.
+# The deploy job runs only after Settings → Pages → Source is GitHub Actions.
+# While the source is still "Deploy from a branch", this workflow builds the
+# site and does not upload it. A branch deploy would publish the whole tree,
+# including sites/asesorias/.
 
 name: pages
 
@@ -14,6 +15,10 @@ on:
       - main
     paths-ignore:
       - "sites/**"
+  pull_request:
+    paths-ignore:
+      - "sites/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,10 +26,34 @@ permissions:
   id-token: write
 
 concurrency:
-  group: stackpodium-pages-actions
+  group: stackpodium-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build the public site
+        run: node src/build.js "$GITHUB_WORKSPACE/_site" stackpodium.com
+      - name: Artifact excludes the asesorías folder
+        run: |
+          test -f _site/index.html
+          test -f _site/CNAME
+          test -f _site/sitemap.xml
+          test -f _site/robots.txt
+          test -f _site/llms.txt
+          test ! -e _site/sites
+          test ! -e _site/sites/asesorias
+          test ! -e _site/src
+          ! grep -R -i -e beehiiv -e buy.stripe.com -e ingresos -e millones _site
+          grep -q "https://cobros.stackpodium.com" _site/index.html
+          grep -q "https://asesorias.stackpodium.com" _site/index.html
+          grep -q "No emite facturas" _site/index.html
+          grep -q "no se conecta a la AEAT" _site/index.html
+          ! grep -q "sites/asesorias" _site/sitemap.xml
+
   detect:
     runs-on: ubuntu-latest
     outputs:
@@ -48,8 +77,8 @@ jobs:
           echo "Pages build_type=${t}"
 
   deploy:
-    needs: detect
-    if: needs.detect.outputs.build_type == 'workflow'
+    needs: [build, detect]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect.outputs.build_type == 'workflow'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -57,14 +86,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Keep sites/asesorias out of GitHub Pages
-        run: rm -rf sites
+      - name: Build the public site
+        run: node src/build.js "$GITHUB_WORKSPACE/_site" stackpodium.com
+      - name: Confirm the asesorías folder is outside the artifact
+        run: test ! -e _site/sites
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
