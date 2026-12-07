@@ -36,7 +36,8 @@ const ASESORIAS = "https://asesorias.stackpodium.com";
 const IMPACT = "53d8f414-ba12-4a21-8424-015dca09712f";
 const UPDATED = "5 de diciembre de 2026";
 
-const COBRA_COPY = "Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas.";
+const COBRA_CARD = "Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic.";
+const COBRA_COPY = COBRA_CARD + " Para autónomos y pequeñas empresas.";
 const PANEL_COPY = "Un panel para asesorías y gestorías: calcula qué fecha de obligación corresponde a cada cliente, prepara los avisos con IA y te muestra quién está listo y quién no. Tú revisas y envías desde tu correo.";
 const PANEL_LIMIT = "No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico.";
 const COBRA_PRICE = "19 €/mes + IVA, 14 días gratis";
@@ -138,20 +139,24 @@ const homeBody = `<section class="hero" id="servicios" aria-labelledby="titulo">
 <article class="offer offer-a" id="cobra" aria-labelledby="cobra-title">
 <p class="kicker">Autónomos y pequeñas empresas</p>
 <h2 id="cobra-title">Cobra a tiempo</h2>
-<p class="price">${esc(COBRA_PRICE)}</p>
-<div class="card-foot"><a class="btn" href="${COBROS}">Pruébalo gratis</a></div>
+<p class="blurb">${esc(COBRA_CARD)}</p>
+<ul class="points">
+<li>Recordatorios programados</li>
+<li>Redactados con tu tono</li>
+<li>Tú apruebas cada envío</li>
+</ul>
+<div class="card-foot"><p class="price">${esc(COBRA_PRICE)}</p><a class="btn" href="${COBROS}">Pruébalo gratis</a></div>
 </article>
 <article class="offer offer-b" id="panel" aria-labelledby="panel-title">
 <p class="kicker">Asesorías y gestorías</p>
 <h2 id="panel-title">Panel de migración a factura electrónica para asesorías</h2>
 <p class="blurb">${esc(PANEL_COPY)}</p>
 <p class="limit">${esc(PANEL_LIMIT)}</p>
-<p class="price">${esc(PANEL_PRICE)}</p>
-<div class="card-foot"><a class="btn" href="${ASESORIAS}">Contratar</a></div>
+<div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${ASESORIAS}">Contratar</a></div>
 </article>
 <section class="detail detail-a" aria-labelledby="cobra-title">
 <h3>Qué hace Cobra a tiempo</h3>
-<p>${esc(COBRA_COPY)}</p>
+<p>Para autónomos y pequeñas empresas. 14 días gratis. El alta y el pago se hacen en <a href="${COBROS}">cobros.stackpodium.com</a>.</p>
 </section>
 <section class="detail detail-b" aria-labelledby="panel-title">
 <h3>Qué hace el panel</h3>
@@ -466,7 +471,10 @@ for (const file of files) {
 const home = fs.readFileSync(path.join(out, "index.html"), "utf8");
 const required = [
   'lang="es-ES"',
-  COBRA_COPY,
+  COBRA_CARD,
+  "Recordatorios programados",
+  "Redactados con tu tono",
+  "Tú apruebas cada envío",
   COBRA_PRICE,
   "Pruébalo gratis",
   COBROS,

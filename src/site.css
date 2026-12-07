@@ -124,6 +124,18 @@ p { margin: 0; }
 }
 .offer h2 { font-size: 1.28rem; margin: 0; }
 .blurb { margin: 0; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.points li { position: relative; padding-left: 1rem; }
+.points li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--green-2);
+}
 .price { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .limit {
   margin: 0;
@@ -160,7 +172,6 @@ p { margin: 0; }
 @media (max-width: 879px) {
   .nav { flex-wrap: nowrap; justify-content: space-between; gap: 8px; width: 100%; }
   .nav a { font-size: 0.86rem; }
-  .offer-b .price { order: 3; }
   .offer-b .card-foot { order: 4; }
   .offer-b .limit { order: 5; }
   .offer-b .blurb { order: 6; }
