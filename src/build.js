@@ -43,7 +43,7 @@ const PANEL_LIMIT = "No emite facturas, no las envía a Hacienda y no se conecta
 const COBRA_PRICE = "19 €/mes + IVA, 14 días gratis";
 const PANEL_PRICE = "149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia.";
 
-const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#12382f"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#f4faf7" stroke-width="2" stroke-linecap="round"/></svg>`;
+const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#ffffff"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const P = (label) => `<strong class="pending">[${esc(label)}]</strong>`;
@@ -92,7 +92,7 @@ function shell({ title, description, canonicalPath, body, jsonLd, onHome }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta name="theme-color" content="#12382f">
+<meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/site.css">
 ${ld}
@@ -132,9 +132,11 @@ const homeLd = {
   description: homeDesc,
 };
 
-const homeBody = `<section class="hero" id="servicios" aria-labelledby="titulo"><div class="wrap">
-<h1 id="titulo">Dos servicios</h1>
-<p class="lede">Para autónomos, pequeñas empresas y asesorías. El alta y el pago se hacen en la web de cada servicio.</p>
+const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wrap">
+<h1 id="titulo">Herramientas financieras para autónomos, pymes y asesorías</h1>
+<p class="lede">El alta y el pago se hacen en la web de cada servicio.</p>
+</div></section>
+<section class="services-block" id="servicios" aria-label="Servicios"><div class="wrap">
 <div class="services">
 <article class="offer offer-a" id="cobra" aria-labelledby="cobra-title">
 <p class="kicker">Autónomos y pequeñas empresas</p>
@@ -377,7 +379,7 @@ function redirectHtml() {
 <link rel="canonical" href="${target}">
 <meta http-equiv="refresh" content="0; url=${target}">
 <meta name='impact-site-verification' value='${IMPACT}'>
-<style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.5;color:#14241f}a{color:#0f5c4c}</style>
+<style>body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;margin:2rem;line-height:1.5;background:#F7F9FC;color:#334155}a{color:#2563EB}</style>
 </head>
 <body>
 <p>Esta página se ha movido. <a href="${target}">Ir a la portada de StackPodium</a>.</p>
@@ -395,7 +397,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /sites/\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("CNAME", domain + "\n");
 write(".nojekyll", "");
-write("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#12382f"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#f4faf7" stroke-width="2" stroke-linecap="round"/></svg>\n`);
+write("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0B1F3A"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>\n`);
 write("site.css", fs.readFileSync(path.join(__dirname, "site.css")));
 write("llms.txt", `# StackPodium
 
