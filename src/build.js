@@ -71,6 +71,8 @@ function footer(current) {
 </div></footer>`;
 }
 
+const REVEAL_SCRIPT = `<script>(function(){if(window.matchMedia("(prefers-reduced-motion: reduce)").matches||!("IntersectionObserver"in window))return;var nodes=document.querySelectorAll(".reveal");if(!nodes.length)return;var vh=window.innerHeight||0;var io=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(!entry.isIntersecting)return;entry.target.classList.add("is-in");io.unobserve(entry.target);});},{rootMargin:"0px 0px -8% 0px",threshold:0.08});nodes.forEach(function(node){var r=node.getBoundingClientRect();if(r.top<vh*0.96&&r.bottom>0)node.classList.add("is-in");else io.observe(node);});document.documentElement.classList.add("js");})();</script>`;
+
 function shell({ title, description, canonicalPath, body, jsonLd, onHome }) {
   const canonical = BASE + canonicalPath;
   const blocks = jsonLd || [];
@@ -107,6 +109,7 @@ ${nav(onHome)}
 ${body}
 </main>
 ${footer(canonicalPath)}
+${REVEAL_SCRIPT}
 </body>
 </html>
 `;
@@ -132,13 +135,13 @@ const homeLd = {
   description: homeDesc,
 };
 
-const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wrap">
+const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="hero-glow" aria-hidden="true"></div><div class="wrap hero-copy">
 <h1 id="titulo">Herramientas financieras para autónomos, pymes y asesorías</h1>
 <p class="lede">El alta y el pago se hacen en la web de cada servicio.</p>
 </div></section>
 <section class="services-block" id="servicios" aria-label="Servicios"><div class="wrap">
 <div class="services">
-<article class="offer offer-a" id="cobra" aria-labelledby="cobra-title">
+<article class="offer offer-a reveal" id="cobra" aria-labelledby="cobra-title">
 <p class="kicker">Autónomos y pequeñas empresas</p>
 <h2 id="cobra-title">Cobra a tiempo</h2>
 <p class="blurb">${esc(COBRA_CARD)}</p>
@@ -149,18 +152,18 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wra
 </ul>
 <div class="card-foot"><p class="price">${esc(COBRA_PRICE)}</p><a class="btn" href="${COBROS}">Pruébalo gratis</a></div>
 </article>
-<article class="offer offer-b" id="panel" aria-labelledby="panel-title">
+<article class="offer offer-b reveal" id="panel" aria-labelledby="panel-title">
 <p class="kicker">Asesorías y gestorías</p>
 <h2 id="panel-title">Panel de migración a factura electrónica para asesorías</h2>
 <p class="blurb">${esc(PANEL_COPY)}</p>
 <p class="limit">${esc(PANEL_LIMIT)}</p>
 <div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${ASESORIAS}">Contratar</a></div>
 </article>
-<section class="detail detail-a" aria-labelledby="cobra-title">
+<section class="detail detail-a reveal" aria-labelledby="cobra-title">
 <h3>Qué hace Cobra a tiempo</h3>
 <p>Para autónomos y pequeñas empresas. 14 días gratis. El alta y el pago se hacen en <a href="${COBROS}">cobros.stackpodium.com</a>.</p>
 </section>
-<section class="detail detail-b" aria-labelledby="panel-title">
+<section class="detail detail-b reveal" aria-labelledby="panel-title">
 <h3>Qué hace el panel</h3>
 <p>Es la primera versión: lo que llegue después no tiene fecha comprometida.</p>
 <p>149 € al mes por despacho, IVA no incluido. Cancelas cuando quieras y el servicio sigue hasta el final del periodo ya pagado.</p>
@@ -170,7 +173,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wra
 <section class="band" id="como-funciona" aria-labelledby="como-title"><div class="wrap">
 <h2 id="como-title">Cómo funciona</h2>
 <div class="how">
-<article>
+<article class="reveal">
 <h3>Cobra a tiempo</h3>
 <ol>
 <li><span class="n">1</span><span>El agente programa los recordatorios de las facturas que siguen pendientes.</span></li>
@@ -178,7 +181,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wra
 <li><span class="n">3</span><span>Tú los apruebas con un clic.</span></li>
 </ol>
 </article>
-<article>
+<article class="reveal">
 <h3>Panel para asesorías</h3>
 <ol>
 <li><span class="n">1</span><span>Calcula la fecha de obligación de cada cliente y muestra la fuente.</span></li>
@@ -190,7 +193,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wra
 </div></section>
 <section class="block" id="quienes-somos" aria-labelledby="quienes-title"><div class="wrap">
 <h2 id="quienes-title">Quiénes somos</h2>
-<div class="who">
+<div class="who reveal">
 <p>StackPodium es el sitio de Joan Pau Chilan. Hacemos dos herramientas para el trabajo administrativo en España: una para que autónomos y pequeñas empresas preparen los recordatorios de las facturas pendientes, y un panel para que las asesorías ordenen la migración a la factura electrónica, cliente a cliente.</p>
 <p>${esc(PANEL_LIMIT)}</p>
 <p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
@@ -198,7 +201,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="wra
 </div></section>
 <section class="block" id="contacto" aria-labelledby="contacto-title"><div class="wrap">
 <h2 id="contacto-title">Contacto</h2>
-<div class="contact-box">
+<div class="contact-box reveal">
 <p>Para una duda sobre los servicios o sobre el tratamiento de tus datos, escribe a <a class="mail" href="${MAILTO}">${esc(EMAIL)}</a>.</p>
 <a class="btn" href="${MAILTO}">Enviar un correo</a>
 </div>
@@ -496,7 +499,8 @@ const required = [
 for (const bit of required) {
   if (!home.includes(bit)) throw new Error("homepage missing: " + bit);
 }
-if (/<script(?![^>]*type="application\/ld\+json")/i.test(home)) throw new Error("homepage has a non-ld script");
+if (/<script[^>]*\ssrc=/i.test(home)) throw new Error("homepage loads an external script");
+if (!home.includes("IntersectionObserver")) throw new Error("homepage missing the reveal script");
 if (home.includes('http-equiv="refresh"')) throw new Error("homepage must not refresh");
 
 const sitemap = fs.readFileSync(path.join(out, "sitemap.xml"), "utf8");
