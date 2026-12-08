@@ -36,7 +36,7 @@ const PANEL_PAY = "https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00";
 const NIF = "49806559J";
 const DOMICILIO = "Granollers";
 const IMPACT = "53d8f414-ba12-4a21-8424-015dca09712f";
-const UPDATED = "5 de diciembre de 2026";
+const UPDATED = "8 de diciembre de 2026";
 
 const COBRA_CARD = "Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic.";
 const COBRA_COPY = COBRA_CARD + " Para autónomos y pequeñas empresas.";
@@ -44,6 +44,11 @@ const PANEL_COPY = "Un panel para asesorías y gestorías: calcula qué fecha de
 const PANEL_LIMIT = "No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico.";
 const COBRA_PRICE = "19 €/mes + IVA, 14 días gratis";
 const PANEL_PRICE = "149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia.";
+const CIERRE_PDF = "/cierre-2026-ejemplo.pdf";
+const CIERRE_COPY = "Una presentación de 8 páginas que le dice a una pyme cómo terminará el año: ventas y beneficio previstos a 31 de diciembre comparados con el año anterior, Impuesto de Sociedades estimado y lo que tendrá que pagar en enero. Se prepara a partir del balance de sumas y saldos. Las gestorías la reciben con su propia marca para dársela a sus clientes.";
+const CIERRE_LIMIT = "Es una estimación orientativa hecha con la contabilidad que nos envías. No presenta impuestos ni sustituye a tu gestor. No es asesoramiento fiscal.";
+const CIERRE_PRICE = "Gestorías: 39 € por cliente + IVA, con su marca. Pymes: 79 € + IVA.";
+const CIERRE_TERMS = "Entrega en 48 horas. Se paga al recibir el informe, con factura. Encargos hasta el 18 de diciembre de 2026.";
 
 const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#ffffff"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/></svg>`;
 
@@ -126,7 +131,7 @@ const orgLd = {
   knowsLanguage: "es-ES",
 };
 
-const homeDesc = "Cobra a tiempo (19 €/mes + IVA, 14 días gratis) y un panel para ordenar la migración a la factura electrónica en asesorías (149 €/mes + IVA por despacho, sin prueba gratuita).";
+const homeDesc = "Informe de cierre 2026 para pymes y gestorías (desde 39 € + IVA), Cobra a tiempo (19 €/mes + IVA, 14 días gratis) y un panel para ordenar la migración a la factura electrónica en asesorías (149 €/mes + IVA por despacho, sin prueba gratuita).";
 const homeLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -142,6 +147,19 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 </div></section>
 <section class="services-block" id="servicios" aria-label="Servicios"><div class="wrap">
 <div class="services">
+<article class="offer offer-c reveal" id="cierre" aria-labelledby="cierre-title">
+<p class="kicker">Gestorías y pymes · hasta el 18 de diciembre</p>
+<h2 id="cierre-title">Informe de cierre 2026</h2>
+<p class="blurb">${esc(CIERRE_COPY)}</p>
+<ul class="points">
+<li>Ventas y beneficio previstos a 31 de diciembre</li>
+<li>Impuesto de Sociedades estimado</li>
+<li>Pagos de enero y dinero que quedará en el banco</li>
+<li>Con la marca de tu gestoría</li>
+</ul>
+<p class="limit">${esc(CIERRE_LIMIT)}</p>
+<div class="card-foot"><p class="price">${esc(CIERRE_PRICE)}</p><p class="terms">${esc(CIERRE_TERMS)}</p><div class="btn-row"><a class="btn secondary" href="${CIERRE_PDF}">Ver un ejemplo (PDF)</a><a class="btn" href="#contacto">Encargar el informe</a></div></div>
+</article>
 <article class="offer offer-a reveal" id="cobra" aria-labelledby="cobra-title">
 <p class="kicker">Autónomos y pequeñas empresas</p>
 <h2 id="cobra-title">Cobra a tiempo</h2>
@@ -175,6 +193,14 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <h2 id="como-title">Cómo funciona</h2>
 <div class="how">
 <article class="reveal">
+<h3>Informe de cierre 2026</h3>
+<ol>
+<li><span class="n">1</span><span>Nos envías el balance de sumas y saldos a 30 de noviembre y el cierre de 2025.</span></li>
+<li><span class="n">2</span><span>En 48 horas recibes la presentación en PDF, con tu marca si eres gestoría.</span></li>
+<li><span class="n">3</span><span>Pagas al recibirla, con factura.</span></li>
+</ol>
+</article>
+<article class="reveal">
 <h3>Cobra a tiempo</h3>
 <ol>
 <li><span class="n">1</span><span>El agente programa los recordatorios de las facturas que siguen pendientes.</span></li>
@@ -195,7 +221,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <section class="block" id="quienes-somos" aria-labelledby="quienes-title"><div class="wrap">
 <h2 id="quienes-title">Quiénes somos</h2>
 <div class="who reveal">
-<p>StackPodium es el sitio de Joan Pau Chilan. Hacemos dos herramientas para el trabajo administrativo en España: una para que autónomos y pequeñas empresas preparen los recordatorios de las facturas pendientes, y un panel para que las asesorías ordenen la migración a la factura electrónica, cliente a cliente.</p>
+<p>StackPodium es el sitio de Joan Pau Chilan. Hacemos herramientas para el trabajo administrativo en España: un informe de cierre de año para pymes, que las gestorías pueden dar con su marca; una herramienta para que autónomos y pequeñas empresas preparen los recordatorios de las facturas pendientes; y un panel para que las asesorías ordenen la migración a la factura electrónica, cliente a cliente.</p>
 <p>${esc(PANEL_LIMIT)}</p>
 <p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>.</p>
 </div>
@@ -203,13 +229,13 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <section class="block" id="contacto" aria-labelledby="contacto-title"><div class="wrap">
 <h2 id="contacto-title">Contacto</h2>
 <div class="contact-box reveal">
-<p>Para una duda sobre los servicios o sobre el tratamiento de tus datos, escribe a <a class="mail" href="${MAILTO}">${esc(EMAIL)}</a>.</p>
+<p>Para encargar el informe de cierre (dinos si eres gestoría o pyme y cuántos informes necesitas), para una duda sobre los servicios o sobre el tratamiento de tus datos, escribe a <a class="mail" href="${MAILTO}">${esc(EMAIL)}</a>.</p>
 <a class="btn" href="${MAILTO}">Enviar un correo</a>
 </div>
 </div></section>`;
 
 write("index.html", shell({
-  title: "StackPodium | Cobros y factura electrónica",
+  title: "StackPodium | Informe de cierre, cobros y factura electrónica",
   description: homeDesc,
   canonicalPath: "/",
   body: homeBody,
@@ -269,11 +295,21 @@ legalPage(
   "condiciones",
   "Condiciones de contratación",
   "Precios de Cobra a tiempo y del panel para asesorías. La contratación se cierra en la web de cada servicio.",
-  `<p>Estas condiciones informan de los precios publicados hoy. El contrato no se firma en stackpodium.com: se cierra en la web de cada servicio.</p>
+  `<p>Estas condiciones informan de los precios publicados hoy. Cobra a tiempo y el panel se contratan en la web de cada servicio. El informe de cierre se encarga por correo.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Dónde se contrata</h2>
 <p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
+<h2>Informe de cierre 2026</h2>
+<p>${esc(CIERRE_COPY)}</p>
+<ul>
+<li>Precio para gestorías: 39 € por cliente, IVA no incluido. El informe lleva la marca de la gestoría.</li>
+<li>Precio para pymes: 79 € por informe, IVA no incluido.</li>
+<li>Entrega en 48 horas desde que recibimos la contabilidad completa.</li>
+<li>Se encarga por correo y se paga al recibir el informe, con factura.</li>
+<li>Encargos hasta el 18 de diciembre de 2026.</li>
+</ul>
+<p>${esc(CIERRE_LIMIT)}</p>
 <h2>Cobra a tiempo</h2>
 <p>${esc(COBRA_COPY)}</p>
 <ul>
@@ -324,6 +360,8 @@ ${idList}
 <p>GitHub puede tratar datos de registro fuera del Espacio Económico Europeo.</p>
 <h2>Conservación</h2>
 <p>Los correos se conservan el tiempo necesario para atender la consulta y las obligaciones legales.</p>
+<h2>Informe de cierre</h2>
+<p>Si encargas el informe de cierre, tratamos la contabilidad que nos envías solo para prepararlo y entregarlo. Si nos la envía una gestoría con datos de sus clientes, actuamos como encargado del tratamiento y antes firmamos con ella el contrato de encargo. Borramos los archivos contables 30 días después de la entrega, salvo lo que la ley obligue a conservar, como la factura.</p>
 <h2>Encargo en el panel</h2>
 <p>Si una asesoría contrata el panel, el tratamiento de los datos de sus clientes se rige por el contrato de ese servicio.</p>
 <h2>Derechos</h2>
@@ -393,18 +431,20 @@ for (const file of redirectFiles) write(file, redirectHtml());
 write("404.html", redirectHtml());
 
 const pages = ["/", "/aviso-legal/", "/condiciones/", "/privacidad/", "/cookies/"];
-write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${BASE}${p}</loc><lastmod>2026-12-05</lastmod></url>`).join("\n")}\n</urlset>\n`);
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `<url><loc>${BASE}${p}</loc><lastmod>2026-12-08</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /sites/\n\nSitemap: ${BASE}/sitemap.xml\n`);
 write("CNAME", domain + "\n");
 write(".nojekyll", "");
 write("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0B1F3A"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>\n`);
 write("site.css", fs.readFileSync(path.join(__dirname, "site.css")));
+write(CIERRE_PDF.slice(1), fs.readFileSync(path.join(__dirname, "assets", "cierre-2026-ejemplo.pdf")));
 write("llms.txt", `# StackPodium
 
-> Sitio en español (es-ES) con dos servicios de software para autónomos, pequeñas empresas y asesorías en España.
+> Sitio en español (es-ES) con servicios para autónomos, pequeñas empresas y asesorías en España.
 
 ## Servicios
 
+- [Informe de cierre 2026](${BASE}/#cierre): ${CIERRE_COPY} ${CIERRE_PRICE} ${CIERRE_TERMS} Ejemplo: ${BASE}${CIERRE_PDF}
 - [Cobra a tiempo](${COBROS}): ${COBRA_COPY} ${COBRA_PRICE}. Alta y pago en ${COBROS}.
 - [Panel de migración a factura electrónica para asesorías](${PANEL_PAY}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${PANEL_PAY}.
 
