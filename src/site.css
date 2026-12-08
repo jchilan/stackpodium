@@ -244,15 +244,17 @@ p { margin: 0; }
   .services-block { padding: 36px 0 20px; }
   .services {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas:
-      "oa ob"
-      "da db";
+      "oc oa ob"
+      "dc da db";
     gap: 16px 20px;
     align-items: stretch;
   }
+  .offer-c { grid-area: oc; }
   .offer-a { grid-area: oa; }
   .offer-b { grid-area: ob; }
+  .detail-c { grid-area: dc; }
   .detail-a { grid-area: da; }
   .detail-b { grid-area: db; }
   .offer, .detail { padding: 24px; }
@@ -277,7 +279,7 @@ p { margin: 0; }
 }
 .how { display: grid; gap: 16px; }
 @media (min-width: 880px) {
-  .how { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .how { grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
 }
 .how article {
   background: #fff;
