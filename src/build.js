@@ -44,11 +44,14 @@ const PANEL_COPY = "Un panel para asesorías y gestorías: calcula qué fecha de
 const PANEL_LIMIT = "No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico.";
 const COBRA_PRICE = "19 €/mes + IVA, 14 días gratis";
 const PANEL_PRICE = "149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia.";
-const CIERRE_PDF = "/cierre-2026-ejemplo.pdf";
-const CIERRE_COPY = "Una presentación de 8 páginas que le dice a una pyme cómo terminará el año: ventas y beneficio previstos a 31 de diciembre comparados con el año anterior, Impuesto de Sociedades estimado y lo que tendrá que pagar en enero. Se prepara a partir del balance de sumas y saldos. Las gestorías la reciben con su propia marca para dársela a sus clientes.";
+const CIERRE_PDF = "/informe-cierre-ejemplo.pdf";
+const CIERRE_PAY_GESTORIAS = "https://buy.stripe.com/8x2bIU6fX9Yrdd0bOc7Zu01";
+const CIERRE_PAY_PYMES = "https://buy.stripe.com/14AcMY1ZH0nR7SG9G47Zu02";
+const CIERRE_COPY = "Una presentación de 8 páginas que le dice a una pyme cómo terminará el año: ventas y beneficio previstos al cierre, comparados con el año anterior, Impuesto de Sociedades estimado y lo que tendrá que pagar en los meses siguientes. Se prepara a partir del balance de sumas y saldos. Las gestorías la reciben con su propia marca para dársela a sus clientes.";
 const CIERRE_LIMIT = "Es una estimación orientativa hecha con la contabilidad que nos envías. No presenta impuestos ni sustituye a tu gestor. No es asesoramiento fiscal.";
-const CIERRE_PRICE = "Gestorías: 39 € por cliente + IVA, con su marca. Pymes: 79 € + IVA.";
-const CIERRE_TERMS = "Entrega en 48 horas. Se paga al recibir el informe, con factura. Encargos hasta el 18 de diciembre de 2026.";
+const CIERRE_CARD = "Una presentación que le dice a una pyme cómo terminará el año: beneficio previsto, Impuesto de Sociedades estimado y los próximos pagos a Hacienda y a la Seguridad Social. Las gestorías la reciben con su marca.";
+const CIERRE_PRICE = "Gestorías: 39 € por cliente + IVA. Pymes: 79 € + IVA.";
+const CIERRE_TERMS = "Se paga al encargarlo, con tarjeta a través de Stripe. Entrega en 48 horas desde que recibimos la contabilidad, con la factura.";
 
 const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#ffffff"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/></svg>`;
 
@@ -131,7 +134,7 @@ const orgLd = {
   knowsLanguage: "es-ES",
 };
 
-const homeDesc = "Informe de cierre 2026 para pymes y gestorías (desde 39 € + IVA), Cobra a tiempo (19 €/mes + IVA, 14 días gratis) y un panel para ordenar la migración a la factura electrónica en asesorías (149 €/mes + IVA por despacho, sin prueba gratuita).";
+const homeDesc = "Informe de cierre de año para pymes y gestorías (desde 39 € + IVA), Cobra a tiempo (19 €/mes + IVA, 14 días gratis) y un panel para ordenar la migración a la factura electrónica en asesorías (149 €/mes + IVA por despacho, sin prueba gratuita).";
 const homeLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -148,17 +151,15 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <section class="services-block" id="servicios" aria-label="Servicios"><div class="wrap">
 <div class="services">
 <article class="offer offer-c reveal" id="cierre" aria-labelledby="cierre-title">
-<p class="kicker">Gestorías y pymes · hasta el 18 de diciembre</p>
-<h2 id="cierre-title">Informe de cierre 2026</h2>
-<p class="blurb">${esc(CIERRE_COPY)}</p>
+<p class="kicker">Gestorías y pymes</p>
+<h2 id="cierre-title">Informe de cierre de año</h2>
+<p class="blurb">${esc(CIERRE_CARD)}</p>
 <ul class="points">
-<li>Ventas y beneficio previstos a 31 de diciembre</li>
-<li>Impuesto de Sociedades estimado</li>
-<li>Pagos de enero y dinero que quedará en el banco</li>
+<li>Beneficio previsto al cierre del año</li>
+<li>Próximos pagos y dinero que queda</li>
 <li>Con la marca de tu gestoría</li>
 </ul>
-<p class="limit">${esc(CIERRE_LIMIT)}</p>
-<div class="card-foot"><p class="price">${esc(CIERRE_PRICE)}</p><p class="terms">${esc(CIERRE_TERMS)}</p><div class="btn-row"><a class="btn secondary" href="${CIERRE_PDF}">Ver un ejemplo (PDF)</a><a class="btn" href="#contacto">Encargar el informe</a></div></div>
+<div class="card-foot"><p class="price">${esc(CIERRE_PRICE)}</p><a class="btn secondary" href="${CIERRE_PDF}">Ver un ejemplo</a><a class="btn" href="${CIERRE_PAY_GESTORIAS}" rel="noopener">Pagar · gestorías</a><a class="btn" href="${CIERRE_PAY_PYMES}" rel="noopener">Pagar · pymes</a></div>
 </article>
 <article class="offer offer-a reveal" id="cobra" aria-labelledby="cobra-title">
 <p class="kicker">Autónomos y pequeñas empresas</p>
@@ -178,6 +179,11 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <p class="limit">${esc(PANEL_LIMIT)}</p>
 <div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${PANEL_PAY}" rel="noopener">Contratar</a></div>
 </article>
+<section class="detail detail-c reveal" aria-labelledby="cierre-title">
+<h3>Qué incluye el informe</h3>
+<p>${esc(CIERRE_TERMS)}</p>
+<p>${esc(CIERRE_LIMIT)}</p>
+</section>
 <section class="detail detail-a reveal" aria-labelledby="cobra-title">
 <h3>Qué hace Cobra a tiempo</h3>
 <p>Para autónomos y pequeñas empresas. 14 días gratis. El alta y el pago se hacen en <a href="${COBROS}">cobros.stackpodium.com</a>.</p>
@@ -193,11 +199,11 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <h2 id="como-title">Cómo funciona</h2>
 <div class="how">
 <article class="reveal">
-<h3>Informe de cierre 2026</h3>
+<h3>Informe de cierre de año</h3>
 <ol>
-<li><span class="n">1</span><span>Nos envías el balance de sumas y saldos a 30 de noviembre y el cierre de 2025.</span></li>
-<li><span class="n">2</span><span>En 48 horas recibes la presentación en PDF, con tu marca si eres gestoría.</span></li>
-<li><span class="n">3</span><span>Pagas al recibirla, con factura.</span></li>
+<li><span class="n">1</span><span>Lo pagas con tarjeta: las gestorías eligen cuántos clientes.</span></li>
+<li><span class="n">2</span><span>Te pedimos el último balance de sumas y saldos y el cierre del año anterior.</span></li>
+<li><span class="n">3</span><span>En 48 horas recibes la presentación en PDF y la factura, con tu marca si eres gestoría.</span></li>
 </ol>
 </article>
 <article class="reveal">
@@ -229,7 +235,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <section class="block" id="contacto" aria-labelledby="contacto-title"><div class="wrap">
 <h2 id="contacto-title">Contacto</h2>
 <div class="contact-box reveal">
-<p>Para encargar el informe de cierre (dinos si eres gestoría o pyme y cuántos informes necesitas), para una duda sobre los servicios o sobre el tratamiento de tus datos, escribe a <a class="mail" href="${MAILTO}">${esc(EMAIL)}</a>.</p>
+<p>Para una duda sobre el informe de cierre, sobre los otros servicios o sobre el tratamiento de tus datos, escribe a <a class="mail" href="${MAILTO}">${esc(EMAIL)}</a>.</p>
 <a class="btn" href="${MAILTO}">Enviar un correo</a>
 </div>
 </div></section>`;
@@ -295,20 +301,19 @@ legalPage(
   "condiciones",
   "Condiciones de contratación",
   "Precios de Cobra a tiempo y del panel para asesorías. La contratación se cierra en la web de cada servicio.",
-  `<p>Estas condiciones informan de los precios publicados hoy. Cobra a tiempo y el panel se contratan en la web de cada servicio. El informe de cierre se encarga por correo.</p>
+  `<p>Estas condiciones informan de los precios publicados hoy. Cobra a tiempo y el panel se contratan en la web de cada servicio. El informe de cierre se paga en su página de pago de Stripe.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Dónde se contrata</h2>
 <p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
-<h2>Informe de cierre 2026</h2>
+<h2>Informe de cierre de año</h2>
 <p>${esc(CIERRE_COPY)}</p>
 <ul>
 <li>Precio para gestorías: 39 € por cliente, IVA no incluido. El informe lleva la marca de la gestoría.</li>
 <li>Precio para pymes: 79 € por informe, IVA no incluido.</li>
 <li>Entrega en 48 horas desde que recibimos la contabilidad completa.</li>
-<li>Se encarga por correo y se paga al recibir el informe, con factura.</li>
-<li>Encargos hasta el 18 de diciembre de 2026.</li>
-</ul>
+<li>Se paga al encargarlo, con tarjeta, en la página de pago de Stripe: <a href="${CIERRE_PAY_GESTORIAS}" rel="noopener">gestorías</a> o <a href="${CIERRE_PAY_PYMES}" rel="noopener">pymes</a>. Esta web no recoge el número de la tarjeta.</li>
+<li>La factura se envía junto con el informe.</li></ul>
 <p>${esc(CIERRE_LIMIT)}</p>
 <h2>Cobra a tiempo</h2>
 <p>${esc(COBRA_COPY)}</p>
@@ -437,14 +442,14 @@ write("CNAME", domain + "\n");
 write(".nojekyll", "");
 write("favicon.svg", `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0B1F3A"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></svg>\n`);
 write("site.css", fs.readFileSync(path.join(__dirname, "site.css")));
-write(CIERRE_PDF.slice(1), fs.readFileSync(path.join(__dirname, "assets", "cierre-2026-ejemplo.pdf")));
+write(CIERRE_PDF.slice(1), fs.readFileSync(path.join(__dirname, "assets", "informe-cierre-ejemplo.pdf")));
 write("llms.txt", `# StackPodium
 
 > Sitio en español (es-ES) con servicios para autónomos, pequeñas empresas y asesorías en España.
 
 ## Servicios
 
-- [Informe de cierre 2026](${BASE}/#cierre): ${CIERRE_COPY} ${CIERRE_PRICE} ${CIERRE_TERMS} Ejemplo: ${BASE}${CIERRE_PDF}
+- [Informe de cierre de año](${BASE}/#cierre): ${CIERRE_COPY} ${CIERRE_PRICE} ${CIERRE_TERMS} Pago gestorías: ${CIERRE_PAY_GESTORIAS}. Pago pymes: ${CIERRE_PAY_PYMES}. Ejemplo: ${BASE}${CIERRE_PDF}
 - [Cobra a tiempo](${COBROS}): ${COBRA_COPY} ${COBRA_PRICE}. Alta y pago en ${COBROS}.
 - [Panel de migración a factura electrónica para asesorías](${PANEL_PAY}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${PANEL_PAY}.
 

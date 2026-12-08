@@ -230,13 +230,6 @@ p { margin: 0; }
 }
 .detail h3 { color: var(--navy); }
 .detail p + p { margin-top: 8px; }
-.terms { margin: 0; color: var(--ink); font-size: 0.95rem; }
-.btn-row { display: flex; flex-direction: column; gap: 10px; }
-.offer-c { border: 2px solid var(--btn); }
-@media (min-width: 640px) {
-  .btn-row { flex-direction: row; }
-  .btn-row .btn { flex: 1; }
-}
 
 @media (max-width: 879px) {
   .nav { flex-wrap: nowrap; justify-content: space-between; gap: 8px; width: 100%; }
@@ -251,17 +244,17 @@ p { margin: 0; }
   .services-block { padding: 36px 0 20px; }
   .services {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     grid-template-areas:
-      "oc oc"
-      "oa ob"
-      "da db";
+      "oc oa ob"
+      "dc da db";
     gap: 16px 20px;
     align-items: stretch;
   }
   .offer-c { grid-area: oc; }
   .offer-a { grid-area: oa; }
   .offer-b { grid-area: ob; }
+  .detail-c { grid-area: dc; }
   .detail-a { grid-area: da; }
   .detail-b { grid-area: db; }
   .offer, .detail { padding: 24px; }
@@ -286,7 +279,7 @@ p { margin: 0; }
 }
 .how { display: grid; gap: 16px; }
 @media (min-width: 880px) {
-  .how { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .how { grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
 }
 .how article {
   background: #fff;
