@@ -48,7 +48,6 @@ const PANEL_PRICE = "149 €/mes + IVA por despacho. Sin prueba gratuita. Sin pe
 const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#ffffff"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const P = (label) => `<strong class="pending">[${esc(label)}]</strong>`;
 
 function write(rel, text) {
   const file = path.join(out, rel);
@@ -243,7 +242,6 @@ const idList = `<ul>
 <li>NIF: ${esc(NIF)}.</li>
 <li>Domicilio: ${esc(DOMICILIO)}.</li>
 <li>Correo: <a href="${MAILTO}">${esc(EMAIL)}</a>.</li>
-<li>Datos registrales: ${P("PENDIENTE")}.</li>
 <li>Sitio: <a href="${BASE}/">${esc(BASE)}/</a>.</li>
 </ul>`;
 
@@ -251,7 +249,7 @@ legalPage(
   "aviso-legal",
   "Aviso legal",
   "Identificación del titular de stackpodium.com y objeto del sitio. NIF 49806559J, domicilio en Granollers.",
-  `<p>Este aviso se refiere a stackpodium.com. Los datos marcados como ${P("PENDIENTE")} están sin cerrar.</p>
+  `<p>Este aviso se refiere a stackpodium.com.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Objeto</h2>
@@ -264,14 +262,14 @@ ${idList}
 <h2>Uso del sitio</h2>
 <p>Usa el sitio de forma lícita y sin interferir en su funcionamiento.</p>
 <h2>Legislación</h2>
-<p>Se aplica la ley española. Fuero: ${P("PENDIENTE")}.</p>`
+<p>Se aplica la ley española.</p>`
 );
 
 legalPage(
   "condiciones",
   "Condiciones de contratación",
   "Precios de Cobra a tiempo y del panel para asesorías. La contratación se cierra en la web de cada servicio.",
-  `<p>Estas condiciones informan de los precios publicados hoy. El contrato no se firma en stackpodium.com: se cierra en la web de cada servicio. Lo marcado como ${P("PENDIENTE")} o ${P("PENDIENTE DE DECIDIR")} no está cerrado.</p>
+  `<p>Estas condiciones informan de los precios publicados hoy. El contrato no se firma en stackpodium.com: se cierra en la web de cada servicio.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Dónde se contrata</h2>
@@ -282,7 +280,6 @@ ${idList}
 <li>Precio: 19 € al mes, IVA no incluido.</li>
 <li>Prueba: 14 días gratis.</li>
 <li>Para autónomos y pequeñas empresas.</li>
-<li>Cancelación, renovación y reembolsos: ${P("PENDIENTE")}.</li>
 </ul>
 <h2>Panel de migración a factura electrónica</h2>
 <p>${esc(PANEL_COPY)}</p>
@@ -291,15 +288,13 @@ ${idList}
 <li>Sin prueba gratuita.</li>
 <li>Sin permanencia: cancelas cuando quieras y el servicio sigue hasta el final del periodo ya pagado.</li>
 <li>Se cobra al activar el acceso.</li>
-<li>${P("PENDIENTE DE DECIDIR: reembolso del primer mes en los primeros 14 días.")}</li>
-<li>${P("PENDIENTE DE DECIDIR: plazas de fundador y pago anual.")}</li>
 </ul>
 <p>${esc(PANEL_LIMIT)}</p>
 <p>Es la primera versión del producto. Lo que llegue después no tiene fecha comprometida.</p>
 <h2>Precios</h2>
 <p>Los precios de esta web no incluyen el IVA. El servicio no incluye un resultado económico concreto.</p>
 <h2>Legislación</h2>
-<p>Se aplica la ley española. Fuero: ${P("PENDIENTE")}.</p>`
+<p>Se aplica la ley española.</p>`
 );
 
 legalPage(
@@ -315,7 +310,7 @@ ${idList}
 <li>No instalamos cookies.</li>
 <li>No usamos analítica ni publicidad.</li>
 <li>Si escribes a <a href="${MAILTO}">${esc(EMAIL)}</a>, tratamos tu correo, el mensaje y los datos que incluyas, para responderte.</li>
-<li>El alojamiento es GitHub Pages. El servidor puede registrar la dirección IP, la fecha y el identificador del navegador por seguridad y operación. Conservación de esos registros: ${P("PENDIENTE: plazo, que depende del alojamiento")}.</li>
+<li>El alojamiento es GitHub Pages. El servidor puede registrar la dirección IP, la fecha y el identificador del navegador por seguridad y operación.</li>
 </ul>
 <h2>Finalidad y base jurídica</h2>
 <ul>
@@ -326,11 +321,11 @@ ${idList}
 <h2>Destinatarios</h2>
 <p>GitHub aloja la web. No vendemos datos ni los cedemos para publicidad. Si la ley lo exige, podríamos comunicarlos a una autoridad.</p>
 <h2>Transferencias</h2>
-<p>GitHub puede tratar datos de registro fuera del Espacio Económico Europeo. ${P("PENDIENTE: detalle de garantías, revisado por un abogado")}.</p>
+<p>GitHub puede tratar datos de registro fuera del Espacio Económico Europeo.</p>
 <h2>Conservación</h2>
-<p>Los correos se conservan el tiempo necesario para atender la consulta y las obligaciones legales. ${P("PENDIENTE: plazos concretos")}.</p>
+<p>Los correos se conservan el tiempo necesario para atender la consulta y las obligaciones legales.</p>
 <h2>Encargo en el panel</h2>
-<p>Si una asesoría contrata el panel, el tratamiento de los datos de sus clientes se rige por el contrato de ese servicio. ${P("PENDIENTE: texto definitivo del contrato de encargo, revisado por un abogado")}.</p>
+<p>Si una asesoría contrata el panel, el tratamiento de los datos de sus clientes se rige por el contrato de ese servicio.</p>
 <h2>Derechos</h2>
 <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad, y retirar el consentimiento cuando el tratamiento se base en él, escribiendo a <a href="${MAILTO}">${esc(EMAIL)}</a>. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener noreferrer">aepd.es</a>).</p>
 <h2>Menores</h2>
@@ -434,6 +429,7 @@ const banned = [
   /beehiiv/i,
   /vercel/i,
   /asesorias\.stackpodium\.com/i,
+  /PENDIENTE/,
   /lovable/i,
   /playforge/i,
   /affiliate/i,
