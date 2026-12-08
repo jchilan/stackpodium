@@ -388,7 +388,7 @@ legalPage(
 </ul>
 <h2>2. Cómo sacarlos para que salgan bien</h2>
 <ul>
-<li><strong>Sin regularización ni cierre.</strong> Si el listado incluye el asiento de regularización, los gastos e ingresos salen a cero y no podemos calcular el beneficio.</li>
+<li><strong>Sin regularización ni cierre.</strong> Si el listado incluye el asiento de regularización, las cuentas de ventas y gastos salen a cero y no podemos calcular el beneficio.</li>
 <li><strong>Con 4 dígitos de detalle.</strong> Es lo que necesitamos, y así el archivo no incluye nombres de clientes ni de proveedores. Si tu programa solo lo saca por subcuentas, también nos vale.</li>
 <li><strong>En Excel</strong> si puedes. CSV o PDF también nos sirven.</li>
 </ul>
