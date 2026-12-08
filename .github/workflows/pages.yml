@@ -1,0 +1,101 @@
+# Builds the public site and deploys that folder only.
+# sites/asesorias/ stays in the repository and is not part of the artifact.
+# asesorias.stackpodium.com is published from its own repository.
+#
+# The deploy job runs only after Settings → Pages → Source is GitHub Actions.
+# While the source is still "Deploy from a branch", this workflow builds the
+# site and does not upload it. A branch deploy would publish the whole tree,
+# including sites/asesorias/.
+
+name: pages
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "sites/**"
+  pull_request:
+    paths-ignore:
+      - "sites/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: stackpodium-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build the public site
+        run: node src/build.js "$GITHUB_WORKSPACE/_site" stackpodium.com
+      - name: Artifact excludes the asesorías folder
+        run: |
+          test -f _site/index.html
+          test -f _site/CNAME
+          test -f _site/sitemap.xml
+          test -f _site/robots.txt
+          test -f _site/llms.txt
+          test ! -e _site/sites
+          test ! -e _site/sites/asesorias
+          test ! -e _site/src
+          ! grep -R -i -e beehiiv -e buy.stripe.com -e ingresos -e millones _site
+          grep -q "https://cobros.stackpodium.com" _site/index.html
+          grep -q "https://asesorias.stackpodium.com" _site/index.html
+          grep -q "No emite facturas" _site/index.html
+          grep -q "no se conecta a la AEAT" _site/index.html
+          ! grep -q "sites/asesorias" _site/sitemap.xml
+
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      build_type: ${{ steps.pages.outputs.build_type }}
+    steps:
+      - name: Read Pages build type
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          t=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq .build_type)
+          status=$?
+          set -e
+          if [ "$status" -ne 0 ] || [ -z "$t" ]; then
+            echo "build_type=unknown" >> "$GITHUB_OUTPUT"
+            echo "Could not read the Pages source. Not deploying."
+            exit 0
+          fi
+          echo "build_type=${t}" >> "$GITHUB_OUTPUT"
+          echo "Pages build_type=${t}"
+
+  deploy:
+    needs: [build, detect]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.detect.outputs.build_type == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build the public site
+        run: node src/build.js "$GITHUB_WORKSPACE/_site" stackpodium.com
+      - name: Confirm the asesorías folder is outside the artifact
+        run: test ! -e _site/sites
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
