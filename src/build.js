@@ -32,7 +32,9 @@ const BASE = "https://" + domain;
 const EMAIL = "joanpau.ch22@gmail.com";
 const MAILTO = "mailto:" + EMAIL;
 const COBROS = "https://cobros.stackpodium.com";
-const ASESORIAS = "https://asesorias.stackpodium.com";
+const PANEL_PAY = "https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00";
+const NIF = "49806559J";
+const DOMICILIO = "Granollers";
 const IMPACT = "53d8f414-ba12-4a21-8424-015dca09712f";
 const UPDATED = "5 de diciembre de 2026";
 
@@ -66,7 +68,7 @@ function footer(current) {
   };
   return `<footer class="bottom"><div class="wrap">
 <nav class="legal" aria-label="Información legal">${item("/aviso-legal/", "Aviso legal")}${item("/condiciones/", "Condiciones")}${item("/privacidad/", "Privacidad")}${item("/cookies/", "Cookies")}</nav>
-<p class="fine">Titular: Joan Pau Chilan. NIF: ${P("PENDIENTE")}. Domicilio: ${P("PENDIENTE")}. <a href="${MAILTO}">${esc(EMAIL)}</a></p>
+<p class="fine">Titular: Joan Pau Chilan. NIF: ${esc(NIF)}. Domicilio: ${esc(DOMICILIO)}. <a href="${MAILTO}">${esc(EMAIL)}</a></p>
 <p class="fine">© 2026 StackPodium</p>
 </div></footer>`;
 }
@@ -157,7 +159,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <h2 id="panel-title">Panel de migración a factura electrónica para asesorías</h2>
 <p class="blurb">${esc(PANEL_COPY)}</p>
 <p class="limit">${esc(PANEL_LIMIT)}</p>
-<div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${ASESORIAS}">Contratar</a></div>
+<div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${PANEL_PAY}" rel="noopener">Contratar</a></div>
 </article>
 <section class="detail detail-a reveal" aria-labelledby="cobra-title">
 <h3>Qué hace Cobra a tiempo</h3>
@@ -196,7 +198,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <div class="who reveal">
 <p>StackPodium es el sitio de Joan Pau Chilan. Hacemos dos herramientas para el trabajo administrativo en España: una para que autónomos y pequeñas empresas preparen los recordatorios de las facturas pendientes, y un panel para que las asesorías ordenen la migración a la factura electrónica, cliente a cliente.</p>
 <p>${esc(PANEL_LIMIT)}</p>
-<p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
+<p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>.</p>
 </div>
 </div></section>
 <section class="block" id="contacto" aria-labelledby="contacto-title"><div class="wrap">
@@ -238,8 +240,8 @@ function legalPage(slug, title, description, inner) {
 
 const idList = `<ul>
 <li>Titular: Joan Pau Chilan.</li>
-<li>NIF: ${P("PENDIENTE")}.</li>
-<li>Domicilio: ${P("PENDIENTE")}.</li>
+<li>NIF: ${esc(NIF)}.</li>
+<li>Domicilio: ${esc(DOMICILIO)}.</li>
 <li>Correo: <a href="${MAILTO}">${esc(EMAIL)}</a>.</li>
 <li>Datos registrales: ${P("PENDIENTE")}.</li>
 <li>Sitio: <a href="${BASE}/">${esc(BASE)}/</a>.</li>
@@ -248,17 +250,17 @@ const idList = `<ul>
 legalPage(
   "aviso-legal",
   "Aviso legal",
-  "Identificación del titular de stackpodium.com y objeto del sitio. NIF y domicilio pendientes.",
+  "Identificación del titular de stackpodium.com y objeto del sitio. NIF 49806559J, domicilio en Granollers.",
   `<p>Este aviso se refiere a stackpodium.com. Los datos marcados como ${P("PENDIENTE")} están sin cerrar.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Objeto</h2>
-<p>El sitio presenta dos servicios de software. Cobra a tiempo es para autónomos y pequeñas empresas; el alta y el pago están en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de migración a la factura electrónica es para asesorías y gestorías; la contratación está en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
+<p>El sitio presenta dos servicios de software. Cobra a tiempo es para autónomos y pequeñas empresas; el alta y el pago están en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de migración a la factura electrónica es para asesorías y gestorías; la contratación está en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>.</p>
 <p>${esc(PANEL_LIMIT)}</p>
 <h2>Propiedad intelectual</h2>
 <p>Los textos, el nombre StackPodium y el diseño de este sitio corresponden a su titular. Hace falta permiso para copiarlos con fines de explotación. Los nombres de terceros que aparezcan corresponden a sus titulares.</p>
 <h2>Responsabilidad</h2>
-<p>La información es general. No es una recomendación personalizada ni asesoramiento fiscal o jurídico. cobros.stackpodium.com y asesorias.stackpodium.com tienen su propio funcionamiento.</p>
+<p>La información es general. No es una recomendación personalizada ni asesoramiento fiscal o jurídico. cobros.stackpodium.com y la página de pago del panel tienen su propio funcionamiento.</p>
 <h2>Uso del sitio</h2>
 <p>Usa el sitio de forma lícita y sin interferir en su funcionamiento.</p>
 <h2>Legislación</h2>
@@ -273,7 +275,7 @@ legalPage(
 <h2>Identificación</h2>
 ${idList}
 <h2>Dónde se contrata</h2>
-<p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
+<p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
 <h2>Cobra a tiempo</h2>
 <p>${esc(COBRA_COPY)}</p>
 <ul>
@@ -341,7 +343,7 @@ legalPage(
   "stackpodium.com no instala cookies propias ni de analítica. Por eso no hay banner de consentimiento.",
   `<p>Esta web no instala cookies propias ni de terceros. No hay analítica, ni publicidad, ni una lista de correo.</p>
 <p>No mostramos un banner de consentimiento: no hay cookies no necesarias que aceptar.</p>
-<p>Al salir hacia <a href="${COBROS}">cobros.stackpodium.com</a> o <a href="${ASESORIAS}">asesorias.stackpodium.com</a>, incluido el pago en esos sitios, esos servicios pueden usar sus propias cookies. Su información se aplica allí.</p>
+<p>Al salir hacia <a href="${COBROS}">cobros.stackpodium.com</a> o <a href="${PANEL_PAY}" rel="noopener">la página de pago del panel</a>, esos sitios pueden usar sus propias cookies. Su información se aplica allí.</p>
 <p>Puedes borrar las cookies que ya tenga tu navegador desde su configuración. Esta web no las necesita para funcionar.</p>
 <p>Si más adelante usáramos cookies no necesarias, actualizaremos esta página y pediremos consentimiento antes.</p>`
 );
@@ -409,7 +411,7 @@ write("llms.txt", `# StackPodium
 ## Servicios
 
 - [Cobra a tiempo](${COBROS}): ${COBRA_COPY} ${COBRA_PRICE}. Alta y pago en ${COBROS}.
-- [Panel de migración a factura electrónica para asesorías](${ASESORIAS}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${ASESORIAS}.
+- [Panel de migración a factura electrónica para asesorías](${PANEL_PAY}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${PANEL_PAY}.
 
 ## Páginas
 
@@ -422,8 +424,8 @@ write("llms.txt", `# StackPodium
 ## Contacto
 
 - ${EMAIL}
-- NIF: [PENDIENTE]
-- Domicilio: [PENDIENTE]
+- NIF: ${NIF}
+- Domicilio: ${DOMICILIO}
 `);
 
 if (fs.existsSync(path.join(out, "sites"))) throw new Error("sites/ must not be emitted");
@@ -431,7 +433,7 @@ if (fs.existsSync(path.join(out, "sites"))) throw new Error("sites/ must not be 
 const banned = [
   /beehiiv/i,
   /vercel/i,
-  /buy\.stripe\.com/i,
+  /asesorias\.stackpodium\.com/i,
   /lovable/i,
   /playforge/i,
   /affiliate/i,
@@ -488,13 +490,14 @@ const required = [
   PANEL_LIMIT,
   "149 €/mes + IVA por despacho",
   "Sin prueba gratuita",
-  ASESORIAS,
+  PANEL_PAY,
   ">Contratar<",
+  NIF,
+  DOMICILIO,
   "/aviso-legal/",
   "/condiciones/",
   "/privacidad/",
   "/cookies/",
-  "[PENDIENTE]",
 ];
 for (const bit of required) {
   if (!home.includes(bit)) throw new Error("homepage missing: " + bit);

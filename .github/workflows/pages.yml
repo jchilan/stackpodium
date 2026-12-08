@@ -47,9 +47,11 @@ jobs:
           test ! -e _site/sites
           test ! -e _site/sites/asesorias
           test ! -e _site/src
-          ! grep -R -i -e beehiiv -e buy.stripe.com -e ingresos -e millones _site
+          ! grep -R -i -e beehiiv -e asesorias.stackpodium.com -e ingresos -e millones _site
           grep -q "https://cobros.stackpodium.com" _site/index.html
-          grep -q "https://asesorias.stackpodium.com" _site/index.html
+          grep -q "https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00" _site/index.html
+          grep -q "49806559J" _site/index.html
+          grep -q "Granollers" _site/index.html
           grep -q "No emite facturas" _site/index.html
           grep -q "no se conecta a la AEAT" _site/index.html
           ! grep -q "sites/asesorias" _site/sitemap.xml

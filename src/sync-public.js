@@ -10,7 +10,7 @@ if (!src || !fs.existsSync(path.join(src, "index.html")) || !fs.existsSync(path.
   process.exit(1);
 }
 const home = fs.readFileSync(path.join(src, "index.html"), "utf8");
-if (!home.includes("https://cobros.stackpodium.com") || !home.includes("https://asesorias.stackpodium.com")) {
+if (!home.includes("https://cobros.stackpodium.com") || !home.includes("https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00") || home.includes("asesorias.stackpodium.com")) {
   throw new Error("build dir is not the finance homepage");
 }
 if (fs.existsSync(path.join(src, "sites")) || fs.existsSync(path.join(src, "src"))) {

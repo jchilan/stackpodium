@@ -50,4 +50,4 @@ La respuesta de esas páginas es 200. Es la opción estática que Pages permite.
 
 ## Datos legales abiertos
 
-NIF, domicilio y datos registrales figuran como `[PENDIENTE]`. También están abiertos el fuero, los plazos de conservación y el reembolso del primer mes del panel. Hay que completarlos y revisar aviso legal, condiciones, privacidad y cookies antes de dar el texto por cerrado.
+El NIF publicado es 49806559J y el domicilio es Granollers. Datos registrales, fuero, plazos de conservación y el reembolso del primer mes del panel siguen abiertos. Hay que completarlos y revisar aviso legal, condiciones, privacidad y cookies antes de dar el texto por cerrado.
