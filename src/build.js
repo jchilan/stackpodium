@@ -181,7 +181,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 </article>
 <section class="detail detail-c reveal" aria-labelledby="cierre-title">
 <h3>Qué incluye el informe</h3>
-<p>${esc(CIERRE_TERMS)}</p>
+<p>${esc(CIERRE_TERMS)} <a href="/enviar-contabilidad/">Qué archivos necesitamos y cómo enviarlos</a>.</p>
 <p>${esc(CIERRE_LIMIT)}</p>
 </section>
 <section class="detail detail-a reveal" aria-labelledby="cobra-title">
@@ -376,6 +376,44 @@ ${idList}
 );
 
 legalPage(
+  "enviar-contabilidad",
+  "Cómo enviarnos la contabilidad",
+  "Qué archivos necesitamos para preparar el informe de cierre de año, cómo sacarlos de A3, Sage, Holded o ContaSol y dónde enviarlos.",
+  `<p>Para preparar el informe de cierre de año necesitamos dos archivos de cada empresa. Se sacan en un par de minutos desde cualquier programa de contabilidad.</p>
+<h2>1. Qué archivos necesitamos</h2>
+<ul>
+<li><strong>Balance de sumas y saldos del año en curso</strong>, desde el 1 de enero hasta el último mes que tengas cerrado.</li>
+<li><strong>Balance de sumas y saldos del año anterior completo</strong>, a 31 de diciembre, antes del asiento de cierre. Sirve para comparar.</li>
+<li><strong>Opcional:</strong> el balance a cierre de cada trimestre del año en curso. Con ellos el informe muestra cómo ha ido el año trimestre a trimestre.</li>
+</ul>
+<h2>2. Cómo sacarlos para que salgan bien</h2>
+<ul>
+<li><strong>Sin regularización ni cierre.</strong> Si el listado incluye el asiento de regularización, los gastos e ingresos salen a cero y no podemos calcular el beneficio.</li>
+<li><strong>Con 4 dígitos de detalle.</strong> Es lo que necesitamos, y así el archivo no incluye nombres de clientes ni de proveedores. Si tu programa solo lo saca por subcuentas, también nos vale.</li>
+<li><strong>En Excel</strong> si puedes. CSV o PDF también nos sirven.</li>
+</ul>
+<h2>3. Dónde está en tu programa</h2>
+<ul>
+<li><strong>a3ASESOR (eco o con):</strong> en los listados contables, el Balance de Sumas y Saldos. Elige el periodo y exporta a Excel.</li>
+<li><strong>Sage (50, 200 o Despachos):</strong> en los listados de contabilidad, el balance de sumas y saldos. En la última pantalla del asistente, elige como salida Excel o fichero.</li>
+<li><strong>Holded:</strong> en Contabilidad, el informe de balance de sumas y saldos. Elige las fechas y descárgalo en Excel.</li>
+<li><strong>ContaSol:</strong> el listado de Sumas y Saldos. Elige el periodo sin el cierre y guárdalo en Excel o PDF.</li>
+<li><strong>Otro programa:</strong> busca «sumas y saldos» o «balance de comprobación». Si no lo encuentras, escríbenos y te ayudamos.</li>
+</ul>
+<h2>4. Cómo enviarlos</h2>
+<p>Escribe a <a href="${MAILTO}">${esc(EMAIL)}</a> con el asunto «Contabilidad» y el nombre de la empresa. Si son varias empresas, un correo por empresa o todo en un .zip con una carpeta por empresa.</p>
+<p><strong>Si eres gestoría</strong>, añade tu logo (PNG o SVG), el color de tu marca si lo tienes y el nombre con el que quieres que aparezca el despacho en el informe.</p>
+<h2>5. Qué pasa después</h2>
+<ul>
+<li>Te confirmamos que hemos recibido los archivos el mismo día laborable.</li>
+<li>Si falta algo o un archivo no cuadra, te lo decimos enseguida, sin esperar al plazo.</li>
+<li>En 48 horas desde que lo tenemos todo, recibes cada informe en PDF y la factura.</li>
+</ul>
+<h2>6. Tus datos</h2>
+<p>Usamos la contabilidad solo para preparar el informe y borramos los archivos 30 días después de la entrega. Si eres gestoría y nos envías datos de tus clientes, antes firmamos contigo el contrato de encargo del tratamiento: te lo enviamos al confirmar el pedido. Más detalle en la <a href="/privacidad/">política de privacidad</a>.</p>`
+);
+
+legalPage(
   "cookies",
   "Cookies",
   "stackpodium.com no instala cookies propias ni de analítica. Por eso no hay banner de consentimiento.",
@@ -389,7 +427,7 @@ legalPage(
 const CASES = ["first-app", "saas-mvp", "interface", "mobile-app", "ai-editor", "coding-agent", "no-code-agent", "custom-agent", "browser-game", "internal-tool"];
 const COMPARES = ["lovable-vs-bolt", "lovable-vs-replit", "bolt-vs-replit", "v0-vs-lovable", "cursor-vs-github-copilot", "cursor-vs-devin-desktop", "cursor-vs-windsurf", "claude-code-vs-codex", "claude-code-vs-cursor", "n8n-vs-make", "n8n-vs-zapier", "langgraph-vs-crewai", "rosebud-ai-vs-gdevelop"];
 const LANGS = ["", "pt/", "es/", "zh/"];
-const reserved = new Set(["aviso-legal/", "condiciones/", "privacidad/", "cookies/"]);
+const reserved = new Set(["aviso-legal/", "condiciones/", "privacidad/", "cookies/", "enviar-contabilidad/"]);
 const redirectDirs = [];
 const seen = new Set();
 function addDir(slug) {
