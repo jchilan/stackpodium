@@ -5,7 +5,7 @@
 ## Servicios
 
 - [Cobra a tiempo](https://cobros.stackpodium.com): Tu agente de IA que persigue las facturas pendientes por ti. Programa los recordatorios, los redacta con tu tono y tú los apruebas con un clic. Para autónomos y pequeñas empresas. 19 €/mes + IVA, 14 días gratis. Alta y pago en https://cobros.stackpodium.com.
-- [Panel de migración a factura electrónica para asesorías](https://asesorias.stackpodium.com): Un panel para asesorías y gestorías: calcula qué fecha de obligación corresponde a cada cliente, prepara los avisos con IA y te muestra quién está listo y quién no. Tú revisas y envías desde tu correo. 149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia. No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico. Contratación en https://asesorias.stackpodium.com.
+- [Panel de migración a factura electrónica para asesorías](https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00): Un panel para asesorías y gestorías: calcula qué fecha de obligación corresponde a cada cliente, prepara los avisos con IA y te muestra quién está listo y quién no. Tú revisas y envías desde tu correo. 149 €/mes + IVA por despacho. Sin prueba gratuita. Sin permanencia. No emite facturas, no las envía a Hacienda y no se conecta a la AEAT. No sustituye al programa de facturación de tu cliente. No es asesoramiento fiscal ni jurídico. Contratación en https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00.
 
 ## Páginas
 
@@ -18,5 +18,5 @@
 ## Contacto
 
 - joanpau.ch22@gmail.com
-- NIF: [PENDIENTE]
-- Domicilio: [PENDIENTE]
+- NIF: 49806559J
+- Domicilio: Granollers

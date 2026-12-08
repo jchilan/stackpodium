@@ -32,7 +32,9 @@ const BASE = "https://" + domain;
 const EMAIL = "joanpau.ch22@gmail.com";
 const MAILTO = "mailto:" + EMAIL;
 const COBROS = "https://cobros.stackpodium.com";
-const ASESORIAS = "https://asesorias.stackpodium.com";
+const PANEL_PAY = "https://buy.stripe.com/eVqdR2cElgmP5Kyf0o7Zu00";
+const NIF = "49806559J";
+const DOMICILIO = "Granollers";
 const IMPACT = "53d8f414-ba12-4a21-8424-015dca09712f";
 const UPDATED = "5 de diciembre de 2026";
 
@@ -46,7 +48,6 @@ const PANEL_PRICE = "149 €/mes + IVA por despacho. Sin prueba gratuita. Sin pe
 const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#ffffff"/><path d="M8 12h16M8 17h12M8 22h8" stroke="#0B1F3A" stroke-width="2" stroke-linecap="round"/></svg>`;
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const P = (label) => `<strong class="pending">[${esc(label)}]</strong>`;
 
 function write(rel, text) {
   const file = path.join(out, rel);
@@ -66,7 +67,7 @@ function footer(current) {
   };
   return `<footer class="bottom"><div class="wrap">
 <nav class="legal" aria-label="Información legal">${item("/aviso-legal/", "Aviso legal")}${item("/condiciones/", "Condiciones")}${item("/privacidad/", "Privacidad")}${item("/cookies/", "Cookies")}</nav>
-<p class="fine">Titular: Joan Pau Chilan. NIF: ${P("PENDIENTE")}. Domicilio: ${P("PENDIENTE")}. <a href="${MAILTO}">${esc(EMAIL)}</a></p>
+<p class="fine">Titular: Joan Pau Chilan. NIF: ${esc(NIF)}. Domicilio: ${esc(DOMICILIO)}. <a href="${MAILTO}">${esc(EMAIL)}</a></p>
 <p class="fine">© 2026 StackPodium</p>
 </div></footer>`;
 }
@@ -157,7 +158,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <h2 id="panel-title">Panel de migración a factura electrónica para asesorías</h2>
 <p class="blurb">${esc(PANEL_COPY)}</p>
 <p class="limit">${esc(PANEL_LIMIT)}</p>
-<div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${ASESORIAS}">Contratar</a></div>
+<div class="card-foot"><p class="price">${esc(PANEL_PRICE)}</p><a class="btn" href="${PANEL_PAY}" rel="noopener">Contratar</a></div>
 </article>
 <section class="detail detail-a reveal" aria-labelledby="cobra-title">
 <h3>Qué hace Cobra a tiempo</h3>
@@ -196,7 +197,7 @@ const homeBody = `<section class="hero" aria-labelledby="titulo"><div class="her
 <div class="who reveal">
 <p>StackPodium es el sitio de Joan Pau Chilan. Hacemos dos herramientas para el trabajo administrativo en España: una para que autónomos y pequeñas empresas preparen los recordatorios de las facturas pendientes, y un panel para que las asesorías ordenen la migración a la factura electrónica, cliente a cliente.</p>
 <p>${esc(PANEL_LIMIT)}</p>
-<p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
+<p>El alta de Cobra a tiempo está en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>.</p>
 </div>
 </div></section>
 <section class="block" id="contacto" aria-labelledby="contacto-title"><div class="wrap">
@@ -238,49 +239,47 @@ function legalPage(slug, title, description, inner) {
 
 const idList = `<ul>
 <li>Titular: Joan Pau Chilan.</li>
-<li>NIF: ${P("PENDIENTE")}.</li>
-<li>Domicilio: ${P("PENDIENTE")}.</li>
+<li>NIF: ${esc(NIF)}.</li>
+<li>Domicilio: ${esc(DOMICILIO)}.</li>
 <li>Correo: <a href="${MAILTO}">${esc(EMAIL)}</a>.</li>
-<li>Datos registrales: ${P("PENDIENTE")}.</li>
 <li>Sitio: <a href="${BASE}/">${esc(BASE)}/</a>.</li>
 </ul>`;
 
 legalPage(
   "aviso-legal",
   "Aviso legal",
-  "Identificación del titular de stackpodium.com y objeto del sitio. NIF y domicilio pendientes.",
-  `<p>Este aviso se refiere a stackpodium.com. Los datos marcados como ${P("PENDIENTE")} están sin cerrar.</p>
+  "Identificación del titular de stackpodium.com y objeto del sitio. NIF 49806559J, domicilio en Granollers.",
+  `<p>Este aviso se refiere a stackpodium.com.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Objeto</h2>
-<p>El sitio presenta dos servicios de software. Cobra a tiempo es para autónomos y pequeñas empresas; el alta y el pago están en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de migración a la factura electrónica es para asesorías y gestorías; la contratación está en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>.</p>
+<p>El sitio presenta dos servicios de software. Cobra a tiempo es para autónomos y pequeñas empresas; el alta y el pago están en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de migración a la factura electrónica es para asesorías y gestorías; la contratación está en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>.</p>
 <p>${esc(PANEL_LIMIT)}</p>
 <h2>Propiedad intelectual</h2>
 <p>Los textos, el nombre StackPodium y el diseño de este sitio corresponden a su titular. Hace falta permiso para copiarlos con fines de explotación. Los nombres de terceros que aparezcan corresponden a sus titulares.</p>
 <h2>Responsabilidad</h2>
-<p>La información es general. No es una recomendación personalizada ni asesoramiento fiscal o jurídico. cobros.stackpodium.com y asesorias.stackpodium.com tienen su propio funcionamiento.</p>
+<p>La información es general. No es una recomendación personalizada ni asesoramiento fiscal o jurídico. cobros.stackpodium.com y la página de pago del panel tienen su propio funcionamiento.</p>
 <h2>Uso del sitio</h2>
 <p>Usa el sitio de forma lícita y sin interferir en su funcionamiento.</p>
 <h2>Legislación</h2>
-<p>Se aplica la ley española. Fuero: ${P("PENDIENTE")}.</p>`
+<p>Se aplica la ley española.</p>`
 );
 
 legalPage(
   "condiciones",
   "Condiciones de contratación",
   "Precios de Cobra a tiempo y del panel para asesorías. La contratación se cierra en la web de cada servicio.",
-  `<p>Estas condiciones informan de los precios publicados hoy. El contrato no se firma en stackpodium.com: se cierra en la web de cada servicio. Lo marcado como ${P("PENDIENTE")} o ${P("PENDIENTE DE DECIDIR")} no está cerrado.</p>
+  `<p>Estas condiciones informan de los precios publicados hoy. El contrato no se firma en stackpodium.com: se cierra en la web de cada servicio.</p>
 <h2>Identificación</h2>
 ${idList}
 <h2>Dónde se contrata</h2>
-<p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${ASESORIAS}">asesorias.stackpodium.com</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
+<p>Cobra a tiempo se da de alta en <a href="${COBROS}">cobros.stackpodium.com</a>. El panel de asesorías se contrata en <a href="${PANEL_PAY}" rel="noopener">la página de pago</a>. El pago con tarjeta lo procesa Stripe en ese flujo. Esta página no recoge el número de la tarjeta.</p>
 <h2>Cobra a tiempo</h2>
 <p>${esc(COBRA_COPY)}</p>
 <ul>
 <li>Precio: 19 € al mes, IVA no incluido.</li>
 <li>Prueba: 14 días gratis.</li>
 <li>Para autónomos y pequeñas empresas.</li>
-<li>Cancelación, renovación y reembolsos: ${P("PENDIENTE")}.</li>
 </ul>
 <h2>Panel de migración a factura electrónica</h2>
 <p>${esc(PANEL_COPY)}</p>
@@ -289,15 +288,13 @@ ${idList}
 <li>Sin prueba gratuita.</li>
 <li>Sin permanencia: cancelas cuando quieras y el servicio sigue hasta el final del periodo ya pagado.</li>
 <li>Se cobra al activar el acceso.</li>
-<li>${P("PENDIENTE DE DECIDIR: reembolso del primer mes en los primeros 14 días.")}</li>
-<li>${P("PENDIENTE DE DECIDIR: plazas de fundador y pago anual.")}</li>
 </ul>
 <p>${esc(PANEL_LIMIT)}</p>
 <p>Es la primera versión del producto. Lo que llegue después no tiene fecha comprometida.</p>
 <h2>Precios</h2>
 <p>Los precios de esta web no incluyen el IVA. El servicio no incluye un resultado económico concreto.</p>
 <h2>Legislación</h2>
-<p>Se aplica la ley española. Fuero: ${P("PENDIENTE")}.</p>`
+<p>Se aplica la ley española.</p>`
 );
 
 legalPage(
@@ -313,7 +310,7 @@ ${idList}
 <li>No instalamos cookies.</li>
 <li>No usamos analítica ni publicidad.</li>
 <li>Si escribes a <a href="${MAILTO}">${esc(EMAIL)}</a>, tratamos tu correo, el mensaje y los datos que incluyas, para responderte.</li>
-<li>El alojamiento es GitHub Pages. El servidor puede registrar la dirección IP, la fecha y el identificador del navegador por seguridad y operación. Conservación de esos registros: ${P("PENDIENTE: plazo, que depende del alojamiento")}.</li>
+<li>El alojamiento es GitHub Pages. El servidor puede registrar la dirección IP, la fecha y el identificador del navegador por seguridad y operación.</li>
 </ul>
 <h2>Finalidad y base jurídica</h2>
 <ul>
@@ -324,11 +321,11 @@ ${idList}
 <h2>Destinatarios</h2>
 <p>GitHub aloja la web. No vendemos datos ni los cedemos para publicidad. Si la ley lo exige, podríamos comunicarlos a una autoridad.</p>
 <h2>Transferencias</h2>
-<p>GitHub puede tratar datos de registro fuera del Espacio Económico Europeo. ${P("PENDIENTE: detalle de garantías, revisado por un abogado")}.</p>
+<p>GitHub puede tratar datos de registro fuera del Espacio Económico Europeo.</p>
 <h2>Conservación</h2>
-<p>Los correos se conservan el tiempo necesario para atender la consulta y las obligaciones legales. ${P("PENDIENTE: plazos concretos")}.</p>
+<p>Los correos se conservan el tiempo necesario para atender la consulta y las obligaciones legales.</p>
 <h2>Encargo en el panel</h2>
-<p>Si una asesoría contrata el panel, el tratamiento de los datos de sus clientes se rige por el contrato de ese servicio. ${P("PENDIENTE: texto definitivo del contrato de encargo, revisado por un abogado")}.</p>
+<p>Si una asesoría contrata el panel, el tratamiento de los datos de sus clientes se rige por el contrato de ese servicio.</p>
 <h2>Derechos</h2>
 <p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad, y retirar el consentimiento cuando el tratamiento se base en él, escribiendo a <a href="${MAILTO}">${esc(EMAIL)}</a>. También puedes reclamar ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" rel="noopener noreferrer">aepd.es</a>).</p>
 <h2>Menores</h2>
@@ -341,7 +338,7 @@ legalPage(
   "stackpodium.com no instala cookies propias ni de analítica. Por eso no hay banner de consentimiento.",
   `<p>Esta web no instala cookies propias ni de terceros. No hay analítica, ni publicidad, ni una lista de correo.</p>
 <p>No mostramos un banner de consentimiento: no hay cookies no necesarias que aceptar.</p>
-<p>Al salir hacia <a href="${COBROS}">cobros.stackpodium.com</a> o <a href="${ASESORIAS}">asesorias.stackpodium.com</a>, incluido el pago en esos sitios, esos servicios pueden usar sus propias cookies. Su información se aplica allí.</p>
+<p>Al salir hacia <a href="${COBROS}">cobros.stackpodium.com</a> o <a href="${PANEL_PAY}" rel="noopener">la página de pago del panel</a>, esos sitios pueden usar sus propias cookies. Su información se aplica allí.</p>
 <p>Puedes borrar las cookies que ya tenga tu navegador desde su configuración. Esta web no las necesita para funcionar.</p>
 <p>Si más adelante usáramos cookies no necesarias, actualizaremos esta página y pediremos consentimiento antes.</p>`
 );
@@ -409,7 +406,7 @@ write("llms.txt", `# StackPodium
 ## Servicios
 
 - [Cobra a tiempo](${COBROS}): ${COBRA_COPY} ${COBRA_PRICE}. Alta y pago en ${COBROS}.
-- [Panel de migración a factura electrónica para asesorías](${ASESORIAS}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${ASESORIAS}.
+- [Panel de migración a factura electrónica para asesorías](${PANEL_PAY}): ${PANEL_COPY} ${PANEL_PRICE} ${PANEL_LIMIT} Contratación en ${PANEL_PAY}.
 
 ## Páginas
 
@@ -422,8 +419,8 @@ write("llms.txt", `# StackPodium
 ## Contacto
 
 - ${EMAIL}
-- NIF: [PENDIENTE]
-- Domicilio: [PENDIENTE]
+- NIF: ${NIF}
+- Domicilio: ${DOMICILIO}
 `);
 
 if (fs.existsSync(path.join(out, "sites"))) throw new Error("sites/ must not be emitted");
@@ -431,7 +428,8 @@ if (fs.existsSync(path.join(out, "sites"))) throw new Error("sites/ must not be 
 const banned = [
   /beehiiv/i,
   /vercel/i,
-  /buy\.stripe\.com/i,
+  /asesorias\.stackpodium\.com/i,
+  /PENDIENTE/,
   /lovable/i,
   /playforge/i,
   /affiliate/i,
@@ -488,13 +486,14 @@ const required = [
   PANEL_LIMIT,
   "149 €/mes + IVA por despacho",
   "Sin prueba gratuita",
-  ASESORIAS,
+  PANEL_PAY,
   ">Contratar<",
+  NIF,
+  DOMICILIO,
   "/aviso-legal/",
   "/condiciones/",
   "/privacidad/",
   "/cookies/",
-  "[PENDIENTE]",
 ];
 for (const bit of required) {
   if (!home.includes(bit)) throw new Error("homepage missing: " + bit);
